@@ -1,0 +1,21 @@
+<odoo>
+    <record id="view_stock_picking_form_aqua_logistics" model="ir.ui.view">
+        <field name="name">stock.picking.form.aqua.logistics</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="before">
+                <field name="aqua_logistics_unit_id" invisible="1"/>
+                <field name="aqua_sorting_order_id" invisible="1"/>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_view_aqua_logistics_unit" type="object"
+                        string="Transport Unit" class="oe_highlight"
+                        invisible="not aqua_logistics_unit_id"/>
+                <button name="action_view_aqua_sorting_order" type="object"
+                        string="Sorting Order"
+                        invisible="not aqua_sorting_order_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

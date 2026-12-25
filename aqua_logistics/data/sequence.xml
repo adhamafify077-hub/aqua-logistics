@@ -1,0 +1,25 @@
+<odoo>
+    <data noupdate="1">
+        <record id="seq_aqua_logistics_shipment" model="ir.sequence">
+            <field name="name">Aqua Shipment</field>
+            <field name="code">aqua.logistics.shipment</field>
+            <field name="prefix">SHP/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_aqua_logistics_unit" model="ir.sequence">
+            <field name="name">Aqua Transport Unit</field>
+            <field name="code">aqua.logistics.unit</field>
+            <field name="prefix">TRK/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_aqua_logistics_sorting" model="ir.sequence">
+            <field name="name">Aqua Sorting Order</field>
+            <field name="code">aqua.logistics.sorting</field>
+            <field name="prefix">SRT/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

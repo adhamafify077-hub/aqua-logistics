@@ -1,0 +1,10 @@
+<odoo>
+    <data noupdate="1">
+        <record id="location_sorting" model="stock.location">
+            <field name="name">Sorting</field>
+            <field name="location_id" ref="stock.stock_location_locations_virtual"/>
+            <field name="usage">production</field>
+            <field name="company_id"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,38 @@
+<odoo>
+    <record id="rule_aqua_logistics_shipment_company" model="ir.rule">
+        <field name="name">Aqua Logistics: shipments by company</field>
+        <field name="model_id" ref="model_aqua_logistics_shipment"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_aqua_logistics_unit_company" model="ir.rule">
+        <field name="name">Aqua Logistics: transport units by company</field>
+        <field name="model_id" ref="model_aqua_logistics_unit"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_aqua_logistics_unit_line_company" model="ir.rule">
+        <field name="name">Aqua Logistics: allocations by company</field>
+        <field name="model_id" ref="model_aqua_logistics_unit_line"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_aqua_logistics_sorting_company" model="ir.rule">
+        <field name="name">Aqua Logistics: sorting orders by company</field>
+        <field name="model_id" ref="model_aqua_logistics_sorting"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_aqua_logistics_sorting_line_company" model="ir.rule">
+        <field name="name">Aqua Logistics: sorted products by company</field>
+        <field name="model_id" ref="model_aqua_logistics_sorting_line"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_aqua_logistics_stage_history_company" model="ir.rule">
+        <field name="name">Aqua Logistics: stage history by company</field>
+        <field name="model_id" ref="model_aqua_logistics_stage_history"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

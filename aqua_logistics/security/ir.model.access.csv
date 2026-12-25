@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_aqua_logistics_shipment_user,aqua.logistics.shipment user,model_aqua_logistics_shipment,purchase.group_purchase_user,1,1,1,0
+access_aqua_logistics_unit_user,aqua.logistics.unit user,model_aqua_logistics_unit,purchase.group_purchase_user,1,1,1,0
+access_aqua_logistics_unit_line_user,aqua.logistics.unit.line user,model_aqua_logistics_unit_line,purchase.group_purchase_user,1,1,1,0
+access_aqua_logistics_sorting_user,aqua.logistics.sorting user,model_aqua_logistics_sorting,purchase.group_purchase_user,1,1,1,0
+access_aqua_logistics_sorting_line_user,aqua.logistics.sorting.line user,model_aqua_logistics_sorting_line,purchase.group_purchase_user,1,1,1,0
+access_aqua_logistics_stage_history_user,aqua.logistics.stage.history user,model_aqua_logistics_stage_history,purchase.group_purchase_user,1,1,1,0
+access_aqua_logistics_settlement_report_user,aqua.logistics.settlement.report user,model_aqua_logistics_settlement_report,purchase.group_purchase_user,1,1,1,1
+access_aqua_logistics_settlement_report_line_user,aqua.logistics.settlement.report.line user,model_aqua_logistics_settlement_report_line,purchase.group_purchase_user,1,1,1,1

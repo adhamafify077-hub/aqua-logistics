@@ -1,0 +1,138 @@
+<odoo>
+    <record id="view_aqua_logistics_sorting_list" model="ir.ui.view">
+        <field name="name">aqua.logistics.sorting.list</field>
+        <field name="model">aqua.logistics.sorting</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="unit_id"/>
+                <field name="purchase_order_id"/>
+                <field name="source_product_id"/>
+                <field name="source_quantity"/>
+                <field name="state"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_sorting_form" model="ir.ui.view">
+        <field name="name">aqua.logistics.sorting.form</field>
+        <field name="model">aqua.logistics.sorting</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start_sorting" type="object"
+                            string="Consume Source Product" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_view_input_transfer" type="object"
+                            string="Open Source Transfer"
+                            invisible="state != 'consuming'"/>
+                    <button name="action_create_sorted_receipt" type="object"
+                            string="Create Sorted Products Receipt"
+                            class="btn-primary" invisible="state != 'consuming'"/>
+                    <button name="action_view_output_transfer" type="object"
+                            string="Open Sorted Products Receipt"
+                            invisible="state != 'output'"/>
+                    <button name="action_finish_sorting" type="object"
+                            string="Complete Sorting" class="btn-primary"
+                            invisible="state != 'output'"/>
+                    <button name="action_create_landed_cost" type="object"
+                            string="Add Landed Cost"
+                            groups="stock.group_stock_manager"
+                            invisible="state != 'done'"/>
+                    <button name="action_create_sales_transfer" type="object"
+                            string="Transfer to Sales Warehouse"
+                            invisible="state != 'done'"/>
+                    <button name="action_view_sales_transfer" type="object"
+                            string="Open Sales Warehouse Transfer"
+                            invisible="not sales_transfer_id"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,consuming,output,done"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="unit_id" readonly="state != 'draft'"
+                                options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="purchase_order_id"/>
+                            <field name="source_line_id" readonly="state != 'draft'"/>
+                            <field name="source_product_id"/>
+                            <field name="source_quantity" readonly="state != 'draft'"/>
+                            <field name="source_uom_id"/>
+                        </group>
+                        <group>
+                            <field name="input_picking_id"/>
+                            <field name="output_picking_id"/>
+                            <field name="sales_location_id"
+                                   readonly="sales_transfer_id"/>
+                            <field name="sales_transfer_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sorted Products">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="cost_share"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Stock Transfers">
+                            <group>
+                                <field name="input_picking_ids">
+                                    <tree>
+                                        <field name="name"/>
+                                        <field name="state"/>
+                                        <field name="scheduled_date"/>
+                                    </tree>
+                                </field>
+                                <field name="output_picking_ids">
+                                    <tree>
+                                        <field name="name"/>
+                                        <field name="state"/>
+                                        <field name="scheduled_date"/>
+                                    </tree>
+                                </field>
+                                <field name="sales_transfer_ids">
+                                    <tree>
+                                        <field name="name"/>
+                                        <field name="state"/>
+                                        <field name="scheduled_date"/>
+                                    </tree>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Landed Costs" groups="stock.group_stock_manager">
+                            <field name="landed_cost_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="vendor_bill_id"/>
+                                    <field name="amount_total"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_aqua_logistics_sorting" model="ir.actions.act_window">
+        <field name="name">Sorting Orders</field>
+        <field name="res_model">aqua.logistics.sorting</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_aqua_logistics_sorting" name="Sorting"
+              parent="menu_aqua_logistics_root"
+              action="action_aqua_logistics_sorting" sequence="30"/>
+</odoo>

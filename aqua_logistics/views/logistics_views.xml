@@ -1,0 +1,339 @@
+<odoo>
+    <record id="view_aqua_logistics_shipment_list" model="ir.ui.view">
+        <field name="name">aqua.logistics.shipment.list</field>
+        <field name="model">aqua.logistics.shipment</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="purchase_order_id"/>
+                <field name="partner_id"/>
+                <field name="shipping_type"/>
+                <field name="expected_arrival"/>
+                <field name="unit_total"/>
+                <field name="vendor_bill_payment_state"/>
+                <field name="state" readonly="1"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_shipment_form" model="ir.ui.view">
+        <field name="name">aqua.logistics.shipment.form</field>
+        <field name="model">aqua.logistics.shipment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_units" type="object"
+                            string="Generate Transport Units"
+                            invisible="state != 'draft' or unit_total != 0"/>
+                    <button name="action_confirm" type="object" string="Start Tracking"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft" invisible="state != 'cancelled'"/>
+                    <button name="action_close_shipment" type="object"
+                            string="Close Shipment" class="btn-primary"
+                            invisible="state != 'arrived'"/>
+                    <button name="action_open_settlement_report" type="object"
+                            string="Shipment Settlement"
+                            invisible="state != 'closed'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,arrived,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="purchase_order_id" readonly="id" domain="[('state', 'in', ['purchase', 'done']), ('picking_type_id.code', '=', 'incoming')]"/>
+                            <field name="partner_id"/>
+                            <field name="shipping_type"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="carrier"/>
+                            <field name="carrier_reference"/>
+                            <field name="customs_broker_id"/>
+                            <field name="expected_arrival"/>
+                            <field name="unit_count" readonly="unit_total != 0"/>
+                            <field name="unit_total"/>
+                            <field name="arrived_unit_total"/>
+                            <field name="closed_at" invisible="state != 'closed'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Transport Units">
+                            <field name="unit_ids" readonly="state != 'draft'">
+                                <tree create="0">
+                                    <field name="name"/>
+                                    <field name="tracking_number"/>
+                                    <field name="vendor_bill_payment_state"/>
+                                    <field name="state"/>
+                                    <field name="expected_arrival"/>
+                                    <field name="actual_arrival"/>
+                                    <field name="receipt_picking_id"/>
+                                    <field name="vendor_bill_id"/>
+                                    <field name="vendor_bill_payment_state"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_unit_list" model="ir.ui.view">
+        <field name="name">aqua.logistics.unit.list</field>
+        <field name="model">aqua.logistics.unit</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="shipment_id"/>
+                <field name="purchase_order_id"/>
+                <field name="partner_id"/>
+                <field name="carrier"/>
+                <field name="customs_broker_id"/>
+                <field name="shipping_type"/>
+                <field name="tracking_number"/>
+                <field name="state" widget="badge"/>
+                <field name="expected_arrival" decoration-danger="expected_arrival &lt; context_today() and state not in ('arrived', 'received')"/>
+                <field name="actual_arrival"/>
+                <field name="arrival_delay_days"/>
+                <field name="port_charges" sum="Total Port Charges"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_unit_search" model="ir.ui.view">
+        <field name="name">aqua.logistics.unit.search</field>
+        <field name="model">aqua.logistics.unit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="shipment_id"/>
+                <field name="purchase_order_id"/>
+                <field name="partner_id"/>
+                <field name="tracking_number"/>
+                <field name="carrier"/>
+                <field name="customs_broker_id"/>
+                <filter name="not_arrived" string="Not Arrived"
+                        domain="[('state', 'not in', ('arrived', 'received'))]"/>
+                <filter name="late" string="Late"
+                        domain="[('expected_arrival', '&lt;', context_today()), ('state', 'not in', ('arrived', 'received'))]"/>
+                <filter name="arrived" string="Arrived"
+                        domain="[('state', 'in', ('arrived', 'received'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_shipping_type" string="Shipping Method"
+                            context="{'group_by': 'shipping_type'}"/>
+                    <filter name="group_stage" string="Stage"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_carrier" string="Carrier"
+                            context="{'group_by': 'carrier'}"/>
+                    <filter name="group_customs_broker" string="Customs Broker"
+                            context="{'group_by': 'customs_broker_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_unit_kanban" model="ir.ui.view">
+        <field name="name">aqua.logistics.unit.kanban</field>
+        <field name="model">aqua.logistics.unit</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="shipment_id"/>
+                <field name="tracking_number"/>
+                <field name="shipping_type"/>
+                <field name="expected_arrival"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="name"/></strong>
+                            <div><field name="tracking_number"/></div>
+                            <div><field name="shipment_id"/></div>
+                            <div><field name="shipping_type"/></div>
+                            <div>ETA: <field name="expected_arrival"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_unit_calendar" model="ir.ui.view">
+        <field name="name">aqua.logistics.unit.calendar</field>
+        <field name="model">aqua.logistics.unit</field>
+        <field name="arch" type="xml">
+            <calendar string="Expected Arrivals" date_start="expected_arrival"
+                      color="shipping_type">
+                <field name="name"/>
+                <field name="shipment_id"/>
+                <field name="tracking_number"/>
+                <field name="state"/>
+                <field name="arrival_delay_days"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_unit_form" model="ir.ui.view">
+        <field name="name">aqua.logistics.unit.form</field>
+        <field name="model">aqua.logistics.unit</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_advance_tracking" type="object"
+                            string="Advance Tracking" class="btn-primary"
+                            invisible="shipment_id.state != 'confirmed'"/>
+                    <button name="action_create_receipt" type="object"
+                            string="Create Warehouse Receipt"
+                            invisible="state not in ('arrived', 'received') or receipt_picking_id"/>
+                    <button name="action_view_receipt" type="object"
+                            string="Open Warehouse Receipt"
+                            invisible="not receipt_picking_id"/>
+                    <button name="action_create_vendor_bill" type="object"
+                            string="Create Vendor Bill" class="btn-primary"
+                            invisible="not receipt_picking_id or receipt_picking_id.state != 'done' or vendor_bill_id"/>
+                    <button name="action_view_vendor_bill" type="object"
+                            string="Open Vendor Bill"
+                            invisible="not vendor_bill_id"/>
+                    <button name="action_create_sorting" type="object"
+                            string="Sorting Order"
+                            invisible="not vendor_bill_id or vendor_bill_id.state == 'cancel'"/>
+                    <button name="action_view_duplicate_customs_reference"
+                            type="object" string="Review Duplicate Customs Reference"
+                            invisible="not duplicate_customs_reference"/>
+                    <button name="action_open_scraps" type="object"
+                            string="Damage / Write-off"
+                            groups="stock.group_stock_user"/>
+                    <field name="state" widget="statusbar" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="shipment_id"/>
+                            <field name="purchase_order_id"/>
+                            <field name="shipping_type"/>
+                            <field name="tracking_number"/>
+                        </group>
+                        <group>
+                            <field name="expected_arrival"/>
+                            <field name="actual_arrival"/>
+                            <field name="arrival_delay_days"/>
+                            <field name="customs_reference"/>
+                            <field name="customs_invoice"/>
+                            <field name="duplicate_customs_reference" invisible="1"/>
+                            <field name="port_yard"/>
+                            <field name="port_charges"/>
+                        </group>
+                    </group>
+                    <group string="Customs">
+                        <field name="customs_broker_id"/>
+                        <field name="customs_document_ids" widget="many2many_binary"/>
+                    </group>
+                    <group string="Inland Transport">
+                        <field name="inland_transport"/>
+                        <field name="driver_name"/>
+                        <field name="driver_phone"/>
+                        <field name="departure_date"/>
+                    </group>
+                    <group string="Inventory and Vendor Bill">
+                        <field name="receipt_picking_id"/>
+                        <field name="vendor_bill_id"/>
+                        <field name="vendor_bill_payment_state"/>
+                    </group>
+                    <notebook>
+                        <page string="Product Quantities">
+                            <field name="line_ids" readonly="shipment_id.state != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="order_line_id"
+                                           domain="[('order_id', '=', parent.purchase_order_id), ('display_type', '=', False), ('product_id.detailed_type', '!=', 'service')]"/>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="product_uom_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Sorting">
+                            <field name="sorting_order_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="source_product_id"/>
+                                    <field name="source_quantity"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Sales Details">
+                            <field name="sale_line_ids" readonly="1">
+                                <tree>
+                                    <field name="order_id"/>
+                                    <field name="order_partner_id"/>
+                                    <field name="product_id"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="price_unit"/>
+                                    <field name="qty_delivered"/>
+                                    <field name="qty_invoiced"/>
+                                    <field name="invoice_status"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Stage History">
+                            <field name="stage_history_ids" readonly="1">
+                                <tree>
+                                    <field name="stage"/>
+                                    <field name="started_at"/>
+                                    <field name="ended_at"/>
+                                    <field name="duration_days"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Damage / Write-off">
+                            <field name="scrap_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="scrap_qty"/>
+                                    <field name="state"/>
+                                    <field name="date_done"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_aqua_logistics_shipment" model="ir.actions.act_window">
+        <field name="name">Shipments</field>
+        <field name="res_model">aqua.logistics.shipment</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_aqua_logistics_unit" model="ir.actions.act_window">
+        <field name="name">Transport Tracking</field>
+        <field name="res_model">aqua.logistics.unit</field>
+        <field name="view_mode">kanban,tree,form,calendar</field>
+        <field name="search_view_id" ref="view_aqua_logistics_unit_search"/>
+        <field name="context">{'search_default_group_stage': 1}</field>
+    </record>
+
+    <menuitem id="menu_aqua_logistics_root" name="Aqua Logistics"
+              sequence="45" groups="purchase.group_purchase_user"/>
+    <menuitem id="menu_aqua_logistics_shipments" name="Shipments"
+              parent="menu_aqua_logistics_root"
+              action="action_aqua_logistics_shipment" sequence="10"/>
+    <menuitem id="menu_aqua_logistics_tracking" name="Transport Tracking"
+              parent="menu_aqua_logistics_root"
+              action="action_aqua_logistics_unit" sequence="20"/>
+</odoo>

@@ -1,0 +1,152 @@
+<odoo>
+    <record id="view_aqua_logistics_settlement_report_form" model="ir.ui.view">
+        <field name="name">aqua.logistics.settlement.report.form</field>
+        <field name="model">aqua.logistics.settlement.report</field>
+        <field name="arch" type="xml">
+            <form string="Shipment Settlement" create="0" delete="0">
+                <header>
+                    <button name="action_refresh" type="object"
+                            string="Refresh" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="shipment_id"/>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <tree>
+                            <field name="unit_id"/>
+                            <field name="product_id"/>
+                            <field name="quantity_received"/>
+                            <field name="quantity_sorted"/>
+                            <field name="quantity_damaged"/>
+                            <field name="quantity_sold"/>
+                            <field name="quantity_remaining"/>
+                            <field name="vendor_amount" sum="Vendor Amount"/>
+                            <field name="sales_amount" sum="Sales Amount"/>
+                            <field name="landed_cost_amount" sum="Landed Costs"/>
+                            <field name="port_charges" sum="Port Charges"/>
+                            <field name="expenses_amount" sum="Expenses"/>
+                            <field name="net_amount" sum="Net Amount"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_stage_history_list" model="ir.ui.view">
+        <field name="name">aqua.logistics.stage.history.list</field>
+        <field name="model">aqua.logistics.stage.history</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="unit_id"/>
+                <field name="shipment_id"/>
+                <field name="shipping_type"/>
+                <field name="carrier"/>
+                <field name="stage"/>
+                <field name="started_at"/>
+                <field name="ended_at"/>
+                <field name="duration_days"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_stage_history_pivot" model="ir.ui.view">
+        <field name="name">aqua.logistics.stage.history.pivot</field>
+        <field name="model">aqua.logistics.stage.history</field>
+        <field name="arch" type="xml">
+            <pivot string="Average Duration by Tracking Stage">
+                <field name="shipping_type" type="row"/>
+                <field name="stage" type="row"/>
+                <field name="carrier" type="col"/>
+                <field name="duration_days" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_unit_charges_pivot" model="ir.ui.view">
+        <field name="name">aqua.logistics.unit.charges.pivot</field>
+        <field name="model">aqua.logistics.unit</field>
+        <field name="arch" type="xml">
+            <pivot string="Port and Yard Charges by Carrier">
+                <field name="carrier" type="row"/>
+                <field name="shipment_id" type="row"/>
+                <field name="port_yard" type="col"/>
+                <field name="port_charges" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_arrival_pivot" model="ir.ui.view">
+        <field name="name">aqua.logistics.unit.arrival.pivot</field>
+        <field name="model">aqua.logistics.unit</field>
+        <field name="arch" type="xml">
+            <pivot string="Arrival and Delay Report">
+                <field name="shipping_type" type="row"/>
+                <field name="partner_id" type="row"/>
+                <field name="carrier" type="col"/>
+                <field name="arrival_delay_days" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_aqua_logistics_unit_summary_pivot" model="ir.ui.view">
+        <field name="name">aqua.logistics.unit.summary.pivot</field>
+        <field name="model">aqua.logistics.unit</field>
+        <field name="arch" type="xml">
+            <pivot string="Shipment Summary by Partner">
+                <field name="partner_id" type="row"/>
+                <field name="customs_broker_id" type="row"/>
+                <field name="carrier" type="col"/>
+                <field name="port_charges" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_aqua_logistics_stage_report" model="ir.actions.act_window">
+        <field name="name">Stage Duration Report</field>
+        <field name="res_model">aqua.logistics.stage.history</field>
+        <field name="view_mode">pivot,tree</field>
+        <field name="domain">[('ended_at', '!=', False)]</field>
+    </record>
+
+    <record id="action_aqua_logistics_charge_report" model="ir.actions.act_window">
+        <field name="name">Port and Yard Charges</field>
+        <field name="res_model">aqua.logistics.unit</field>
+        <field name="view_mode">pivot,tree</field>
+        <field name="view_id" ref="view_aqua_logistics_unit_charges_pivot"/>
+    </record>
+
+    <record id="action_aqua_logistics_arrival_report" model="ir.actions.act_window">
+        <field name="name">Arrival and Delay Report</field>
+        <field name="res_model">aqua.logistics.unit</field>
+        <field name="view_mode">pivot,tree</field>
+        <field name="view_id" ref="view_aqua_logistics_arrival_pivot"/>
+    </record>
+
+    <record id="action_aqua_logistics_summary_report" model="ir.actions.act_window">
+        <field name="name">Shipment Summary by Partner</field>
+        <field name="res_model">aqua.logistics.unit</field>
+        <field name="view_mode">pivot,tree</field>
+        <field name="view_id" ref="view_aqua_logistics_unit_summary_pivot"/>
+    </record>
+
+    <menuitem id="menu_aqua_logistics_reports" name="Reports"
+              parent="menu_aqua_logistics_root" sequence="40"/>
+    <menuitem id="menu_aqua_logistics_stage_report"
+              name="Stage Duration Report"
+              parent="menu_aqua_logistics_reports"
+              action="action_aqua_logistics_stage_report" sequence="10"/>
+    <menuitem id="menu_aqua_logistics_charge_report"
+              name="Port and Yard Charges"
+              parent="menu_aqua_logistics_reports"
+              action="action_aqua_logistics_charge_report" sequence="20"/>
+    <menuitem id="menu_aqua_logistics_arrival_report"
+              name="Arrival and Delay"
+              parent="menu_aqua_logistics_reports"
+              action="action_aqua_logistics_arrival_report" sequence="30"/>
+    <menuitem id="menu_aqua_logistics_summary_report"
+              name="Shipment Summary by Partner"
+              parent="menu_aqua_logistics_reports"
+              action="action_aqua_logistics_summary_report" sequence="40"/>
+</odoo>

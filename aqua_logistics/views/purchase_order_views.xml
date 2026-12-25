@@ -1,0 +1,27 @@
+<odoo>
+    <record id="purchase_order_form_aqua_logistics" model="ir.ui.view">
+        <field name="name">purchase.order.form.aqua.logistics</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_aqua_shipments" type="object"
+                        class="oe_stat_button" icon="fa-ship"
+                        invisible="aqua_shipment_count == 0">
+                    <field name="aqua_shipment_count" widget="statinfo"
+                           string="Shipments"/>
+                </button>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_create_aqua_shipment" type="object"
+                        string="Create Shipment" class="btn-primary"
+                        invisible="state not in ('purchase', 'done')"/>
+            </xpath>
+            <xpath expr="//field[@name='date_order']" position="after">
+                <field name="aqua_shipping_type"
+                       readonly="state in ('purchase', 'done') or aqua_shipment_count > 0"/>
+                <field name="aqua_expected_arrival"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
