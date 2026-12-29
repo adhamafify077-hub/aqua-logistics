@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_logistics" model="res.groups.privilege">
+        <field name="name">Shipments</field>
+        <field name="sequence">12</field>
+        <field name="category_id" ref="base.module_category_supply_chain"/>
+    </record>
+
+    <record id="group_aqua_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_logistics"/>
+        <field name="implied_ids" eval="[
+            (4, ref('purchase.group_purchase_user')),
+            (4, ref('mrp.group_mrp_user')),
+            (4, ref('mrp.group_mrp_byproducts')),
+            (4, ref('stock.group_stock_user')),
+            (4, ref('stock.group_production_lot')),
+            (4, ref('stock.group_stock_multi_locations')),
+            (4, ref('uom.group_uom')),
+            (4, ref('analytic.group_analytic_accounting')),
+        ]"/>
+        <field name="comment">Creates shipments, follows containers and records sorting and transfers.</field>
+    </record>
+
+    <record id="group_aqua_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_logistics"/>
+        <field name="implied_ids" eval="[(4, ref('group_aqua_user')), (4, ref('stock.group_stock_manager'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Corrects the data of past stages, reverses sorting and configures borders.</field>
+    </record>
+</odoo>

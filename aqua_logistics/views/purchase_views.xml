@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_aqua" model="ir.ui.view">
+        <field name="name">purchase.order.form.aqua</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase_stock.purchase_order_view_form_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_rfq_send'][1]" position="before">
+                <button name="action_aqua_create_shipment" type="object" string="Create Shipment Order" class="oe_highlight" invisible="state != 'purchase' or aqua_purchase_type != 'import' or aqua_shipment_count" groups="aqua_logistics.group_aqua_user"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_receive']" position="attributes">
+                <attribute name="invisible" add="aqua_purchase_type == 'import'" separator=" or "/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_aqua_view_shipments" type="object" class="oe_stat_button" icon="directions_boat" invisible="not aqua_shipment_count" groups="aqua_logistics.group_aqua_user">
+                    <field name="aqua_shipment_count" widget="statinfo" string="Shipment"/>
+                </button>
+                <button name="action_aqua_view_sortings" type="object" class="oe_stat_button" icon="category" invisible="not aqua_sorting_count" groups="mrp.group_mrp_user">
+                    <field name="aqua_sorting_count" widget="statinfo" string="Sorting Orders"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='partner_ref']" position="before">
+                <field name="aqua_purchase_type" widget="radio" options="{'horizontal': true}" readonly="state in ('purchase', 'cancel')"/>
+                <field name="aqua_transport_type" widget="radio" options="{'horizontal': true}" readonly="state in ('purchase', 'cancel')" invisible="aqua_purchase_type != 'import'" required="aqua_purchase_type == 'import'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

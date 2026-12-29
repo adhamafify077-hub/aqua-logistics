@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Statements ................................................ -->
+    <record id="view_container_report_search" model="ir.ui.view">
+        <field name="name">aqua.container.report.search</field>
+        <field name="model">aqua.container.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="consignment_no"/>
+                <field name="unit_no"/>
+                <field name="shipment_id"/>
+                <field name="product_id"/>
+                <filter name="remaining" string="With Remaining Quantity" domain="[('remaining_qty', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_partner" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_shipment" string="Shipment Order" context="{'group_by': 'shipment_id'}"/>
+                    <filter name="group_container" string="Container" context="{'group_by': 'container_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_report_settlement_list" model="ir.ui.view">
+        <field name="name">aqua.container.report.settlement</field>
+        <field name="model">aqua.container.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="consignment_no"/>
+                <field name="unit_no"/>
+                <field name="product_id"/>
+                <field name="received_qty" sum="Total"/>
+                <field name="scrapped_qty" sum="Total"/>
+                <field name="sold_qty" sum="Total"/>
+                <field name="price_unit"/>
+                <field name="amount_sold" sum="Total"/>
+                <field name="expenses" sum="Total"/>
+                <field name="amount_net" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_report_trace_list" model="ir.ui.view">
+        <field name="name">aqua.container.report.trace</field>
+        <field name="model">aqua.container.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="partner_id"/>
+                <field name="consignment_no"/>
+                <field name="unit_no"/>
+                <field name="product_id"/>
+                <field name="sorted_qty" sum="Total"/>
+                <field name="scrapped_qty" sum="Total"/>
+                <field name="sold_qty" sum="Total"/>
+                <field name="remaining_qty" sum="Total"/>
+                <field name="location_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_report_settlement" model="ir.actions.act_window">
+        <field name="name">Supplier Settlement</field>
+        <field name="res_model">aqua.container.report</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_report_settlement_list"/>
+        <field name="context">{'search_default_group_partner': 1}</field>
+    </record>
+
+    <record id="action_report_trace" model="ir.actions.act_window">
+        <field name="name">Shipment Tracking Summary</field>
+        <field name="res_model">aqua.container.report</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_report_trace_list"/>
+        <field name="context">{'search_default_group_shipment': 1}</field>
+    </record>
+
+    <record id="view_report_sales_list" model="ir.ui.view">
+        <field name="name">sale.order.line.consignment</field>
+        <field name="model">sale.order.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="order_id" optional="hide"/>
+                <field name="aqua_supplier_id"/>
+                <field name="aqua_consignment_no"/>
+                <field name="aqua_unit_no"/>
+                <field name="product_id"/>
+                <field name="order_partner_id" string="Customer"/>
+                <field name="product_uom_qty" string="Quantity" sum="Total"/>
+                <field name="qty_delivered" string="Delivered" optional="hide" sum="Total"/>
+                <field name="price_unit" string="Price"/>
+                <field name="price_subtotal" string="Grand Total" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_report_sales_search" model="ir.ui.view">
+        <field name="name">sale.order.line.consignment.search</field>
+        <field name="model">sale.order.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="aqua_container_id"/>
+                <field name="order_partner_id"/>
+                <field name="product_id"/>
+                <field name="order_id"/>
+                <group>
+                    <filter name="group_container" string="Container" context="{'group_by': 'aqua_container_id'}"/>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'order_partner_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_report_sales" model="ir.actions.act_window">
+        <field name="name">Consignment Sales Statement</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_report_sales_list"/>
+        <field name="search_view_id" ref="view_report_sales_search"/>
+        <field name="domain">[('aqua_container_id', '!=', False), ('state', '=', 'sale')]</field>
+        <field name="context">{'search_default_group_container': 1, 'aqua_show_consignment': True}</field>
+    </record>
+
+    <!-- Arrivals and delays ................................................ -->
+    <record id="view_report_arrivals_list" model="ir.ui.view">
+        <field name="name">aqua.container.arrivals</field>
+        <field name="model">aqua.container</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" js_class="aqua_arrivals_list" default_order="is_arrived, eta">
+                <field name="is_late" column_invisible="1"/>
+                <field name="is_arrived" column_invisible="1"/>
+                <field name="name"/>
+                <field name="transport_type" widget="badge" decoration-info="transport_type == 'sea'"
+                       decoration-primary="transport_type == 'land'" decoration-warning="transport_type == 'air'"/>
+                <field name="partner_id"/>
+                <field name="stage"/>
+                <field name="eta"/>
+                <field name="arrival_date"/>
+                <field name="delay_days" decoration-danger="is_late"
+                       invisible="not is_late and not is_arrived"/>
+                <field name="due_state" widget="badge" decoration-success="due_state == 'arrived'"
+                       decoration-danger="due_state == 'late'" decoration-muted="due_state == 'waiting'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Stage duration ................................................ -->
+    <record id="view_stage_report_list" model="ir.ui.view">
+        <field name="name">aqua.stage.report.list</field>
+        <field name="model">aqua.stage.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" expand="1">
+                <field name="container_id"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="transport_type" optional="hide"/>
+                <field name="stage"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="days"/>
+                <field name="trip_days"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_stage_report_graph" model="ir.ui.view">
+        <field name="name">aqua.stage.report.graph</field>
+        <field name="model">aqua.stage.report</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="0">
+                <field name="stage"/>
+                <field name="transport_type"/>
+                <field name="days" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_stage_report_search" model="ir.ui.view">
+        <field name="name">aqua.stage.report.search</field>
+        <field name="model">aqua.stage.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="container_id"/>
+                <field name="partner_id"/>
+                <filter name="arrived" string="Arrived" domain="[('is_arrived', '=', True)]"/>
+                <separator/>
+                <filter name="sea" string="Sea" domain="[('transport_type', '=', 'sea')]"/>
+                <filter name="land" string="Land" domain="[('transport_type', '=', 'land')]"/>
+                <filter name="air" string="Air" domain="[('transport_type', '=', 'air')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date_start"/>
+                <group>
+                    <filter name="group_type" string="Transport Type" context="{'group_by': 'transport_type'}"/>
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage'}"/>
+                    <filter name="group_partner" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_report_stages" model="ir.actions.act_window">
+        <field name="name">Duration of Each Stage</field>
+        <field name="res_model">aqua.stage.report</field>
+        <field name="view_mode">list,graph</field>
+        <field name="context">{'search_default_arrived': 1, 'search_default_group_type': 1, 'search_default_group_stage': 1}</field>
+    </record>
+
+    <!-- Summary by party ................................................ -->
+    <record id="view_party_report_list" model="ir.ui.view">
+        <field name="name">aqua.party.report.list</field>
+        <field name="model">aqua.party.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="container_id"/>
+                <field name="transport_type" optional="hide"/>
+                <field name="total" sum="Total"/>
+                <field name="arrived" sum="Total"/>
+                <field name="not_arrived" sum="Total"/>
+                <field name="late" sum="Total" decoration-danger="late"/>
+                <field name="delay_days" avg="Average"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_party_report_search" model="ir.ui.view">
+        <field name="name">aqua.party.report.search</field>
+        <field name="model">aqua.party.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="shipping_line_id"/>
+                <field name="airline_id"/>
+                <field name="broker_id"/>
+                <field name="border_id"/>
+                <filter name="late" string="Overdue" domain="[('late', '=', 1)]"/>
+                <separator/>
+                <filter name="date" string="Expected Arrival" date="eta"/>
+                <group>
+                    <filter name="group_partner" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_line" string="Shipping Line" context="{'group_by': 'shipping_line_id'}"/>
+                    <filter name="group_airline" string="Airline" context="{'group_by': 'airline_id'}"/>
+                    <filter name="group_broker" string="Customs Broker" context="{'group_by': 'broker_id'}"/>
+                    <filter name="group_border" string="Border" context="{'group_by': 'border_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_report_parties" model="ir.actions.act_window">
+        <field name="name">Shipments by Party</field>
+        <field name="res_model">aqua.party.report</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_partner': 1}</field>
+    </record>
+
+    <!-- Container charges ................................................ -->
+    <record id="view_report_charges_list" model="ir.ui.view">
+        <field name="name">aqua.container.charges</field>
+        <field name="model">aqua.container</field>
+        <field name="priority">91</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" expand="1">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="unit_no" string="Container Number"/>
+                <field name="shipment_id"/>
+                <field name="partner_id"/>
+                <field name="stage"/>
+                <field name="charges_clearance" sum="Total"/>
+                <field name="charges_freight" sum="Total"/>
+                <field name="charges_transport" sum="Total"/>
+                <field name="charges" sum="Total"/>
+            </list>
+        </field>
+    </record>
+</odoo>

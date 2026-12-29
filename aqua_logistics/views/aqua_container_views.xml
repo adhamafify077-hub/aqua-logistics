@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_container_form" model="ir.ui.view">
+        <field name="name">aqua.container.form</field>
+        <field name="model">aqua.container</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <!-- One button per stage: it carries the name of the next stage -->
+                    <button name="action_next_stage" type="object" string="Sailing" class="oe_highlight" invisible="not is_tracked or transport_type != 'sea' or stage != 'new'"/>
+                    <button name="action_next_stage" type="object" string="Arrived at Port" class="oe_highlight" invisible="stage != 'sailing'"/>
+                    <button name="action_next_stage" type="object" string="Cleared" class="oe_highlight" invisible="stage != 'at_port'"/>
+                    <button name="action_next_stage" type="object" string="In Transit" class="oe_highlight" invisible="stage != 'cleared'"/>
+                    <button name="action_next_stage" type="object" string="Arrived" class="oe_highlight" invisible="stage != 'in_transit'"/>
+                    <button name="action_next_stage" type="object" string="At the Border" class="oe_highlight" invisible="not is_tracked or transport_type != 'land' or stage != 'new'"/>
+                    <button name="action_next_stage" type="object" string="Left the Border" class="oe_highlight" invisible="stage != 'at_border'"/>
+                    <button name="action_next_stage" type="object" string="Arrived" class="oe_highlight" invisible="stage != 'left_border'"/>
+                    <button name="action_next_stage" type="object" string="Expected" class="oe_highlight" invisible="not is_tracked or transport_type != 'air' or stage != 'new'"/>
+                    <button name="action_next_stage" type="object" string="Documents Submitted to Agriculture" class="oe_highlight" invisible="stage != 'expected'"/>
+                    <button name="action_next_stage" type="object" string="Handed Over" class="oe_highlight" invisible="stage != 'docs_submitted'"/>
+                    <button name="action_create_receipt" type="object" string="Create Receipt" class="oe_highlight" invisible="next_action != 'receipt'" groups="stock.group_stock_user"/>
+                    <button name="action_create_bill" type="object" string="Create Bill" class="oe_highlight" invisible="next_action != 'bill'"/>
+                    <button name="action_create_sorting" type="object" string="Create Sorting" class="oe_highlight" invisible="next_action != 'sorting'" groups="aqua_logistics.group_aqua_user"/>
+                    <field name="stage_sea" widget="statusbar" readonly="1" invisible="transport_type != 'sea'"/>
+                    <field name="stage_land" widget="statusbar" readonly="1" invisible="transport_type != 'land'"/>
+                    <field name="stage_air" widget="statusbar" readonly="1" invisible="transport_type != 'air'"/>
+                </header>
+                <sheet>
+                    <field name="stage" invisible="1"/>
+                    <field name="can_correct" invisible="1"/>
+                    <field name="is_tracked" invisible="1"/>
+                    <field name="is_late" invisible="1"/>
+                    <field name="is_received" invisible="1"/>
+                    <field name="charges" invisible="1"/>
+                    <field name="clearance_locked" invisible="1"/>
+                    <field name="freight_locked" invisible="1"/>
+                    <field name="transport_locked" invisible="1"/>
+                    <field name="next_action" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="transport_type" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_shipment" type="object" class="oe_stat_button" icon="directions_boat">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Shipment Order</span>
+                                <span class="o_stat_value"><field name="shipment_id" options="{'no_open': True}"/></span>
+                            </div>
+                        </button>
+                        <button name="action_view_purchase" type="object" class="oe_stat_button" icon="shopping_cart">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Purchase Order</span>
+                                <span class="o_stat_value"><field name="purchase_id" options="{'no_open': True}"/></span>
+                            </div>
+                        </button>
+                        <button name="action_view_receipts" type="object" class="oe_stat_button" icon="local_shipping" invisible="not receipt_count">
+                            <field name="receipt_count" widget="statinfo" string="Receipt"/>
+                        </button>
+                        <button name="action_view_bills" type="object" class="oe_stat_button" icon="edit_square" invisible="not bill_count">
+                            <field name="bill_count" widget="statinfo" string="Vendor Bill"/>
+                        </button>
+                        <button name="action_view_expenses" type="object" class="oe_stat_button" icon="attach_money" invisible="not is_received and not expense_count" groups="account.group_account_invoice,account.group_account_readonly">
+                            <field name="expense_count" widget="statinfo" string="Expenses"/>
+                        </button>
+                        <button name="action_view_sortings" type="object" class="oe_stat_button" icon="category" invisible="not sorting_count">
+                            <field name="sorting_count" widget="statinfo" string="Sorting Orders"/>
+                        </button>
+                        <button name="action_view_sales" type="object" class="oe_stat_button" icon="sell" invisible="not sale_count">
+                            <field name="sale_count" widget="statinfo" string="Sales Orders"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label" invisible="transport_type != 'sea'">Container Tracking</span>
+                        <span class="o_form_label" invisible="transport_type != 'land'">Truck Tracking</span>
+                        <span class="o_form_label" invisible="transport_type != 'air'">Air Waybill Tracking</span>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="unit_no" string="Container Number" invisible="transport_type != 'sea'" readonly="is_tracked and not can_correct"/>
+                            <field name="unit_no" string="Truck Number" invisible="transport_type != 'land'" readonly="is_tracked and not can_correct"/>
+                            <field name="unit_no" string="Air Waybill (AWB)" invisible="transport_type != 'air'" readonly="is_tracked and not can_correct"/>
+                        </group>
+                        <group>
+                            <field name="consignment_no"/>
+                        </group>
+                    </group>
+                    <group string="From the Shipment Order">
+                        <group>
+                            <field name="bl_number" invisible="transport_type != 'sea'"/>
+                            <field name="broker_id" invisible="transport_type != 'sea'" required="is_tracked and charges_clearance" readonly="not is_tracked or clearance_locked or stock_state == 'closed'" options="{'no_create': True}"/>
+                            <field name="charges_clearance" readonly="not is_tracked or clearance_locked" invisible="transport_type != 'sea'"/>
+                            <field name="border_id" invisible="transport_type != 'land'"/>
+                            <field name="airline_id" invisible="transport_type != 'air'" required="is_tracked and charges_freight" readonly="not is_tracked or freight_locked or stock_state == 'closed'" options="{'no_create': True}"/>
+                            <field name="charges_freight" readonly="not is_tracked or freight_locked" invisible="transport_type != 'air'"/>
+                            <field name="invoice_ref" invisible="transport_type == 'sea'"/>
+                        </group>
+                        <group>
+                            <field name="shipping_line_id" invisible="transport_type != 'sea'" required="is_tracked and charges_freight" readonly="not is_tracked or freight_locked or stock_state == 'closed'" options="{'no_create': True}"/>
+                            <field name="charges_freight" readonly="not is_tracked or freight_locked" invisible="transport_type != 'sea'"/>
+                            <field name="eta" invisible="transport_type != 'sea'" decoration-danger="is_late" readonly="stage != 'sailing' and not (can_correct and stage != 'new')"/>
+                            <field name="broker_id" invisible="transport_type != 'land'" required="is_tracked and charges_clearance" readonly="not is_tracked or clearance_locked or stock_state == 'closed'" options="{'no_create': True}"/>
+                            <field name="charges_clearance" readonly="not is_tracked or clearance_locked" invisible="transport_type != 'land'"/>
+                            <field name="invoice_date" invisible="transport_type != 'land'"/>
+                            <field name="eta" invisible="transport_type != 'air'" decoration-danger="is_late" readonly="stage != 'expected' and not (can_correct and stage != 'new')"/>
+                            <field name="partner_id" invisible="transport_type != 'air'"/>
+                        </group>
+                    </group>
+                    <!-- Each field is entered at its own stage; an administrator can correct it later -->
+                    <group string="Container Follow-up" invisible="transport_type != 'sea'">
+                        <group>
+                            <field name="clearance_no" readonly="stage != 'at_port' and not (can_correct and stage in ('cleared', 'in_transit', 'arrived'))"/>
+                            <field name="yard" readonly="stage != 'at_port' and not (can_correct and stage in ('cleared', 'in_transit', 'arrived'))"/>
+                            <field name="diversion" readonly="stage != 'cleared' and not (can_correct and stage in ('in_transit', 'arrived'))"/>
+                        </group>
+                        <group>
+                            <field name="transport_method" widget="radio" options="{'horizontal': true}" readonly="stage != 'cleared' and not (can_correct and stage in ('in_transit', 'arrived'))"/>
+                            <field name="transport_partner_id" required="charges_transport" readonly="not is_tracked or transport_locked" options="{'no_create': True}"/>
+                            <field name="charges_transport" readonly="not is_tracked or transport_locked"/>
+                            <field name="driver_name" readonly="stage != 'cleared' and not (can_correct and stage in ('in_transit', 'arrived'))"/>
+                            <field name="loading_date" readonly="stage != 'cleared' and not (can_correct and stage in ('in_transit', 'arrived'))"/>
+                            <field name="arrival_date" readonly="stage != 'in_transit' and not (can_correct and stage == 'arrived')"/>
+                        </group>
+                    </group>
+                    <group string="Truck Follow-up" invisible="transport_type != 'land'">
+                        <group>
+                            <field name="transport_partner_id" required="charges_transport" readonly="not is_tracked or transport_locked" options="{'no_create': True}"/>
+                            <field name="charges_transport" readonly="not is_tracked or transport_locked"/>
+                            <field name="driver_name" string="Driver Name" readonly="stage != 'new' and not can_correct"/>
+                            <field name="driver_phone" readonly="stage != 'new' and not can_correct"/>
+                            <field name="exit_date" readonly="stage != 'at_border' and not (can_correct and stage in ('left_border', 'arrived'))"/>
+                        </group>
+                        <group>
+                            <field name="customs_no" readonly="stage != 'at_border' and not (can_correct and stage in ('left_border', 'arrived'))"/>
+                            <field name="customs_invoice_no" readonly="stage != 'at_border' and not (can_correct and stage in ('left_border', 'arrived'))"/>
+                            <field name="arrival_date" readonly="stage != 'left_border' and not (can_correct and stage == 'arrived')"/>
+                        </group>
+                    </group>
+                    <group string="Waybill Follow-up" invisible="transport_type != 'air'">
+                        <group>
+                            <field name="clearance_invoice_no" readonly="stage != 'docs_submitted' and not (can_correct and stage == 'delivered')"/>
+                            <field name="broker_id" required="is_tracked and charges_clearance" readonly="not is_tracked or clearance_locked or stock_state == 'closed'" options="{'no_create': True}"/>
+                            <field name="charges_clearance" readonly="not is_tracked or clearance_locked"/>
+                        </group>
+                        <group>
+                            <field name="transport_partner_id" required="charges_transport" readonly="not is_tracked or transport_locked" options="{'no_create': True}"/>
+                            <field name="charges_transport" readonly="not is_tracked or transport_locked"/>
+                            <field name="arrival_date" readonly="stage != 'docs_submitted' and not (can_correct and stage == 'delivered')"/>
+                        </group>
+                    </group>
+                    <!-- One row for each amount typed above: its bill, then its payment -->
+                    <group string="Charges" invisible="not charges">
+                        <field name="charge_bill_ids" nolabel="1" colspan="2">
+                            <list editable="bottom" create="0" delete="0" no_open="1">
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="bill_state" column_invisible="1"/>
+                                <field name="kind"/>
+                                <field name="amount" sum="Total" readonly="1"/>
+                                <field name="partner_id" readonly="1"/>
+                                <field name="bill_status" widget="badge" decoration-muted="bill_status == 'no_bill'" decoration-info="bill_status == 'draft'" decoration-danger="bill_status == 'not_paid'" decoration-warning="bill_status == 'partial'" decoration-success="bill_status == 'paid'"/>
+                                <button name="action_open_bill" type="object" string="Create Bill" class="btn-secondary" invisible="bill_state" groups="account.group_account_invoice"/>
+                                <button name="action_confirm_bill" type="object" string="Confirm Bill" class="btn-primary" invisible="bill_state != 'draft'" groups="account.group_account_invoice" confirm="The amount is locked after the confirmation and enters the cost of the sorted products. Confirm the bill?"/>
+                                <button name="action_pay_bill" type="object" string="Create Payment" class="btn-primary" invisible="bill_status not in ('not_paid', 'partial')" groups="account.group_account_invoice"/>
+                                <button name="action_open_bill" type="object" string="Open the Bill" class="btn-link" invisible="not bill_state" groups="account.group_account_invoice,account.group_account_readonly"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Status">
+                        <group>
+                            <field name="payment_state" widget="badge" decoration-danger="payment_state == 'not_paid'" decoration-warning="payment_state == 'partial'" decoration-success="payment_state == 'paid'"/>
+                        </group>
+                        <group>
+                            <field name="arrival_state" widget="badge" decoration-muted="arrival_state == 'not_arrived'" decoration-success="arrival_state != 'not_arrived'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="origin_country_id" column_invisible="parent.transport_type == 'sea'"/>
+                                    <field name="quantity"/>
+                                    <field name="received_qty" column_invisible="not parent.is_received"/>
+                                    <field name="uom_id"/>
+                                    <field name="pallets" column_invisible="parent.transport_type != 'air'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sorting Orders" name="sortings" invisible="not is_received">
+                            <field name="sorted_move_ids" readonly="1" invisible="not sorted_move_ids">
+                                <list no_open="1">
+                                    <field name="production_id" widget="many2one" string="Sorting Order" width="120px"/>
+                                    <field name="aqua_sorting_product_id" width="115px"/>
+                                    <field name="aqua_to_sort_qty" width="130px"/>
+                                    <field name="product_id" string="Sorted Product" width="205px"/>
+                                    <field name="aqua_sorted_qty" width="100px"/>
+                                    <field name="aqua_sorting_date" options="{'show_time': false}" string="Date" width="90px"/>
+                                    <field name="aqua_sorting_state" string="Sorting Status" width="90px" widget="badge" decoration-success="aqua_sorting_state == 'done'" decoration-info="aqua_sorting_state == 'ready'" decoration-muted="aqua_sorting_state in ('draft', 'cancel')"/>
+                                </list>
+                            </field>
+                            <field name="empty_sorting_ids" readonly="1" invisible="not empty_sorting_ids">
+                                <list>
+                                    <field name="name" string="Sorting Order"/>
+                                    <field name="product_id"/>
+                                    <field name="product_qty"/>
+                                    <field name="date_start" widget="date" string="Date"/>
+                                    <field name="aqua_sorting_state" string="Sorting Status" widget="badge" decoration-success="aqua_sorting_state == 'done'" decoration-info="aqua_sorting_state == 'ready'" decoration-muted="aqua_sorting_state in ('draft', 'cancel')"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sales Details" name="sales" invisible="not is_received">
+                            <field name="sale_line_ids" readonly="1">
+                                <list>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="order_id" string="Sales Order"/>
+                                    <field name="order_partner_id" string="Customer"/>
+                                    <field name="product_id"/>
+                                    <field name="product_uom_qty" string="Quantity" sum="Total"/>
+                                    <field name="price_unit"/>
+                                    <field name="price_subtotal" string="Grand Total" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Notes..."/>
+                        </page>
+                        <page string="Attachments" name="attachments">
+                            <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_container_list" model="ir.ui.view">
+        <field name="name">aqua.container.list</field>
+        <field name="model">aqua.container</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" default_order="eta, name">
+                <field name="is_late" column_invisible="1"/>
+                <field name="name"/>
+                <field name="transport_type" string="Type" widget="badge" decoration-info="transport_type == 'sea'" decoration-primary="transport_type == 'land'" decoration-warning="transport_type == 'air'"/>
+                <field name="partner_id"/>
+                <field name="unit_no"/>
+                <field name="consignment_no" optional="hide"/>
+                <field name="shipment_id"/>
+                <field name="purchase_id"/>
+                <field name="eta" decoration-danger="is_late" decoration-bf="is_late"/>
+                <field name="stage" widget="badge" decoration-muted="stage == 'new'" decoration-success="stage in ('arrived', 'delivered')" decoration-warning="stage not in ('new', 'arrived', 'delivered')"/>
+                <field name="payment_state" string="Payment" widget="badge" decoration-danger="payment_state == 'not_paid'" decoration-warning="payment_state == 'partial'" decoration-success="payment_state == 'paid'"/>
+                <field name="arrival_state" string="Arrival" widget="badge" decoration-muted="arrival_state == 'not_arrived'" decoration-success="arrival_state != 'not_arrived'"/>
+                <field name="broker_id" optional="hide"/>
+                <field name="carrier_id" optional="hide"/>
+                <field name="border_id" optional="hide"/>
+                <field name="remaining_qty" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_container_kanban" model="ir.ui.view">
+        <field name="name">aqua.container.kanban</field>
+        <field name="model">aqua.container</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage" records_draggable="0" group_create="0" group_edit="0" group_delete="0" create="0">
+                <field name="is_late"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="unit_no"/>
+                        <field name="partner_id"/>
+                        <field name="eta" t-attf-class="#{record.is_late.raw_value ? 'text-danger fw-bold' : ''}"/>
+                        <footer>
+                            <field name="payment_state" widget="badge" decoration-danger="payment_state == 'not_paid'" decoration-warning="payment_state == 'partial'" decoration-success="payment_state == 'paid'"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_container_calendar" model="ir.ui.view">
+        <field name="name">aqua.container.calendar</field>
+        <field name="model">aqua.container</field>
+        <field name="arch" type="xml">
+            <calendar date_start="eta" color="transport_type" mode="month" create="0" delete="0" quick_create="0" event_limit="5">
+                <field name="transport_type" filters="1"/>
+                <field name="partner_id"/>
+                <field name="unit_no"/>
+                <field name="stage"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_container_search" model="ir.ui.view">
+        <field name="name">aqua.container.search</field>
+        <field name="model">aqua.container</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Container" filter_domain="['|', '|', ('name', 'ilike', self), ('unit_no', 'ilike', self), ('consignment_no', 'ilike', self)]"/>
+                <field name="partner_id"/>
+                <field name="shipment_id"/>
+                <field name="purchase_id"/>
+                <field name="broker_id"/>
+                <field name="carrier_id"/>
+                <field name="border_id"/>
+                <filter name="sea" string="Sea" domain="[('transport_type', '=', 'sea')]"/>
+                <filter name="land" string="Land" domain="[('transport_type', '=', 'land')]"/>
+                <filter name="air" string="Air" domain="[('transport_type', '=', 'air')]"/>
+                <separator/>
+                <filter name="not_arrived" string="Not Arrived" domain="[('is_arrived', '=', False)]"/>
+                <filter name="arrived" string="Arrived" domain="[('is_arrived', '=', True)]"/>
+                <filter name="late" string="Overdue" domain="[('is_arrived', '=', False), ('eta', '&lt;', 'today')]"/>
+                <filter name="this_week" string="Arriving This Week" domain="[('is_arrived', '=', False), ('eta', '&gt;=', 'today'), ('eta', '&lt;', 'today +7d')]"/>
+                <separator/>
+                <filter name="at_port" string="At Port or Border" domain="[('stage', 'in', ('at_port', 'at_border'))]"/>
+                <filter name="unpaid" string="Not Paid" domain="[('payment_state', '=', 'not_paid')]"/>
+                <filter name="partial" string="Partially Paid" domain="[('payment_state', '=', 'partial')]"/>
+                <separator/>
+                <filter name="period" string="Expected Arrival" date="eta"/>
+                <group>
+                    <filter name="group_type" string="Transport Type" context="{'group_by': 'transport_type'}"/>
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage'}"/>
+                    <filter name="group_partner" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_broker" string="Customs Broker" context="{'group_by': 'broker_id'}"/>
+                    <filter name="group_carrier" string="Shipping Line or Airline" context="{'group_by': 'carrier_id'}"/>
+                    <filter name="group_border" string="Border" context="{'group_by': 'border_id'}"/>
+                    <filter name="group_purchase" string="Purchase Order" context="{'group_by': 'purchase_id'}"/>
+                    <filter name="group_eta" string="Expected Arrival Month" context="{'group_by': 'eta:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_container" model="ir.actions.act_window">
+        <field name="name">Shipment Tracking</field>
+        <field name="res_model">aqua.container</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="domain">[('is_tracked', '=', True)]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to follow yet</p>
+            <p>Containers, trucks and waybills appear here after their shipment order is confirmed.</p>
+        </field>
+    </record>
+
+    <record id="action_report_arrivals" model="ir.actions.act_window">
+        <field name="name">Arrivals and Delays</field>
+        <field name="res_model">aqua.container</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="aqua_logistics.view_report_arrivals_list"/>
+        <field name="search_view_id" ref="view_container_search"/>
+        <field name="domain">[('is_tracked', '=', True)]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_report_charges" model="ir.actions.act_window">
+        <field name="name">Container Charges</field>
+        <field name="res_model">aqua.container</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="aqua_logistics.view_report_charges_list"/>
+        <field name="search_view_id" ref="view_container_search"/>
+        <field name="domain">[('is_tracked', '=', True), ('transport_type', '=', 'sea'), ('stage', 'not in', ('new', 'sailing'))]</field>
+        <field name="context">{'search_default_group_carrier': 1}</field>
+    </record>
+</odoo>

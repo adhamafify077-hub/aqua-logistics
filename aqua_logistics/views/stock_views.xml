@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_aqua" model="ir.ui.view">
+        <field name="name">stock.picking.form.aqua</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="aqua_container_id" invisible="1"/>
+                <field name="aqua_transport_type" invisible="1"/>
+                <button name="action_aqua_view_shipment" type="object" class="oe_stat_button" icon="directions_boat" invisible="not aqua_container_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Shipment</span>
+                        <span class="o_stat_value"><field name="aqua_shipment_id" options="{'no_open': True}"/></span>
+                    </div>
+                </button>
+                <button name="action_aqua_view_containers" type="object" class="oe_stat_button" icon="location_on" invisible="not aqua_container_count">
+                    <field name="aqua_container_count" widget="statinfo" string="Container Tracking"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='products_availability']" position="after">
+                <field name="aqua_unit_no" string="Container Number" invisible="aqua_transport_type != 'sea'"/>
+                <field name="aqua_unit_no" string="Truck Number" invisible="aqua_transport_type != 'land'"/>
+                <field name="aqua_unit_no" string="Air Waybill (AWB)" invisible="aqua_transport_type != 'air'"/>
+                <field name="aqua_bl_number" invisible="aqua_transport_type != 'sea'"/>
+                <field name="aqua_consignment_no" invisible="not aqua_container_id"/>
+                <field name="aqua_broker_id" invisible="not aqua_broker_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_scrap_move_form_aqua" model="ir.ui.view">
+        <field name="name">stock.scrap.move.form.aqua</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_scrap_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_aqua_view_container" type="object" class="oe_stat_button" icon="location_on" invisible="not aqua_container_id">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Container Tracking</span>
+                            <span class="o_stat_value"><field name="aqua_container_id" options="{'no_open': True}" readonly="1"/></span>
+                        </div>
+                    </button>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='scrap_reason_tag_ids']" position="after">
+                <field name="origin" invisible="not origin" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stock_landed_cost_form_aqua" model="ir.ui.view">
+        <field name="name">stock.landed.cost.form.aqua</field>
+        <field name="model">stock.landed.cost</field>
+        <field name="inherit_id" ref="mrp_landed_costs.view_mrp_landed_costs_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='button_cancel']" position="after">
+                <button name="action_aqua_load_expenses" type="object" string="Load Container Expenses" invisible="state != 'draft' or not aqua_container_count"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_aqua_view_containers" type="object" class="oe_stat_button" icon="location_on" invisible="not aqua_container_count">
+                    <field name="aqua_container_count" widget="statinfo" string="Container Tracking"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='mrp_production_ids']" position="attributes">
+                <attribute name="string">Sorting Orders</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_view_mrp_productions']/field" position="attributes">
+                <attribute name="string">Sorting Orders</attribute>
+            </xpath>
+            <xpath expr="//field[@name='cost_lines']/list/field[@name='account_id']" position="after">
+                <field name="aqua_expense_line_id" column_invisible="1"/>
+                <field name="aqua_vendor_bill_id" column_invisible="not parent.aqua_container_count"/>
+            </xpath>
+            <xpath expr="//field[@name='valuation_adjustment_lines']/list/field[@name='additional_landed_cost']" position="after">
+                <field name="aqua_unit_before" column_invisible="not parent.aqua_container_count" optional="show"/>
+                <field name="aqua_unit_after" column_invisible="not parent.aqua_container_count" optional="show"/>
+                <field name="aqua_left_qty" column_invisible="not parent.aqua_container_count" optional="show"/>
+                <field name="aqua_sold_qty" column_invisible="not parent.aqua_container_count" optional="show"/>
+                <field name="aqua_to_stock" column_invisible="not parent.aqua_container_count" optional="show"/>
+                <field name="aqua_to_cogs" column_invisible="not parent.aqua_container_count" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

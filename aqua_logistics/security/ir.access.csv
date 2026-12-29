@@ -1,0 +1,43 @@
+id,name,model_id,group_id/id,operation,domain
+access_aqua_shipment_user,aqua.shipment user,aqua.shipment,aqua_logistics.group_aqua_user,crud,
+access_aqua_shipment_company,aqua.shipment company,aqua.shipment,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_aqua_shipment_line_user,aqua.shipment.line user,aqua.shipment.line,aqua_logistics.group_aqua_user,crud,
+access_aqua_shipment_line_company,aqua.shipment.line company,aqua.shipment.line,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_aqua_container_user,aqua.container user,aqua.container,aqua_logistics.group_aqua_user,crud,
+access_aqua_container_company,aqua.container company,aqua.container,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_aqua_transfer_user,aqua.transfer user,aqua.transfer,aqua_logistics.group_aqua_user,crud,
+access_aqua_transfer_company,aqua.transfer company,aqua.transfer,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_aqua_transfer_line_user,aqua.transfer.line user,aqua.transfer.line,aqua_logistics.group_aqua_user,crud,
+access_aqua_transfer_line_company,aqua.transfer.line company,aqua.transfer.line,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_aqua_shipment_sales,aqua.shipment sales,aqua.shipment,sales_team.group_sale_salesman,r,
+access_aqua_shipment_stock,aqua.shipment stock,aqua.shipment,stock.group_stock_user,r,
+access_aqua_shipment_invoicing,aqua.shipment invoicing,aqua.shipment,account.group_account_invoice,r,
+access_aqua_shipment_readonly,aqua.shipment readonly,aqua.shipment,account.group_account_readonly,r,
+access_aqua_shipment_line_sales,aqua.shipment.line sales,aqua.shipment.line,sales_team.group_sale_salesman,r,
+access_aqua_shipment_line_stock,aqua.shipment.line stock,aqua.shipment.line,stock.group_stock_user,r,
+access_aqua_shipment_line_invoicing,aqua.shipment.line invoicing,aqua.shipment.line,account.group_account_invoice,r,
+access_aqua_shipment_line_readonly,aqua.shipment.line readonly,aqua.shipment.line,account.group_account_readonly,r,
+access_aqua_container_sales,aqua.container sales,aqua.container,sales_team.group_sale_salesman,r,
+access_aqua_container_stock,aqua.container stock,aqua.container,stock.group_stock_user,r,
+access_aqua_container_invoicing,aqua.container invoicing,aqua.container,account.group_account_invoice,r,
+access_aqua_container_readonly,aqua.container readonly,aqua.container,account.group_account_readonly,r,
+access_aqua_border_user,aqua.border user,aqua.border,base.group_user,r,
+access_aqua_border_manager,aqua.border manager,aqua.border,aqua_logistics.group_aqua_manager,crud,
+access_aqua_stage_log_user,aqua.stage.log user,aqua.stage.log,aqua_logistics.group_aqua_user,r,
+access_aqua_notice_user,aqua.notice user,aqua.notice,base.group_user,crud,
+access_aqua_notice_line_user,aqua.notice.line user,aqua.notice.line,base.group_user,crud,
+access_aqua_container_report_user,aqua.container.report user,aqua.container.report,aqua_logistics.group_aqua_user,r,
+access_aqua_container_report_company,aqua.container.report company,aqua.container.report,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_aqua_party_report_user,aqua.party.report user,aqua.party.report,aqua_logistics.group_aqua_user,r,
+access_aqua_party_report_company,aqua.party.report company,aqua.party.report,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_aqua_stage_report_user,aqua.stage.report user,aqua.stage.report,aqua_logistics.group_aqua_user,r,
+access_aqua_stage_report_company,aqua.stage.report company,aqua.stage.report,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_mrp_production_sales,mrp.production sales,mrp.production,sales_team.group_sale_salesman,r,
+access_mrp_production_invoicing,mrp.production invoicing,mrp.production,account.group_account_invoice,r,
+access_mrp_production_readonly,mrp.production readonly,mrp.production,account.group_account_readonly,r,
+access_aqua_container_charge_user,aqua.container.charge user,aqua.container.charge,aqua_logistics.group_aqua_user,crud,
+access_aqua_container_charge_company,aqua.container.charge company,aqua.container.charge,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_aqua_container_charge_invoicing,aqua.container.charge invoicing,aqua.container.charge,account.group_account_invoice,r,
+access_aqua_container_charge_readonly,aqua.container.charge readonly,aqua.container.charge,account.group_account_readonly,r,
+access_aqua_container_charge_stock,aqua.container.charge stock,aqua.container.charge,stock.group_stock_user,r,
+access_aqua_container_charge_sales,aqua.container.charge sales,aqua.container.charge,sales_team.group_sale_salesman,r,

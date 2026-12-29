@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_form_view_aqua" model="ir.ui.view">
+        <field name="name">mrp.production.form.aqua</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="string">Product Sorting Order</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_mark_done'][1]" position="attributes">
+                <attribute name="string">Execute Sorting</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_mark_done'][2]" position="attributes">
+                <attribute name="string">Execute Sorting</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_mark_done'][3]" position="attributes">
+                <attribute name="string">Execute Sorting</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_mark_done'][4]" position="attributes">
+                <attribute name="string">Execute Sorting</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_plan']" position="attributes">
+                <attribute name="string">Prepare Sorting</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_start']" position="attributes">
+                <attribute name="invisible" add="aqua_container_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_reset_to_draft']" position="attributes">
+                <attribute name="invisible" add="aqua_container_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_reset_to_progress']" position="attributes">
+                <attribute name="invisible" add="aqua_container_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/field[@name='state'][1]" position="attributes">
+                <attribute name="statusbar_visible">draft,confirmed,done</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="after">
+                <field name="aqua_sorting_state" invisible="1"/>
+                <button name="action_aqua_create_landed_cost" type="object" string="Add Landed Costs" invisible="aqua_sorting_state != 'done'" groups="stock.group_stock_manager"/>
+                <button name="action_aqua_reverse" type="object" string="Reverse Sorting" invisible="aqua_sorting_state != 'done'" groups="aqua_logistics.group_aqua_manager" confirm="The sorted products will be taken out of stock and the container returned as it was received. Continue?"/>
+                <button name="action_aqua_print" type="object" string="PDF" class="oe_highlight" invisible="state != 'done' or not aqua_container_id"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_aqua_view_finished" type="object" class="oe_stat_button" icon="category" invisible="not aqua_output_count">
+                    <field name="aqua_output_count" widget="statinfo" string="Sorted Products"/>
+                </button>
+                <button name="action_aqua_view_landed_costs" type="object" class="oe_stat_button" icon="attach_money" invisible="not aqua_landed_cost_count" groups="stock.group_stock_manager">
+                    <field name="aqua_landed_cost_count" widget="statinfo" string="Landed Costs"/>
+                </button>
+                <button name="action_aqua_view_shipment" type="object" class="oe_stat_button" icon="directions_boat" invisible="not aqua_container_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Shipment</span>
+                        <span class="o_stat_value"><field name="aqua_shipment_id" options="{'no_open': True}"/></span>
+                    </div>
+                </button>
+                <button name="action_aqua_view_purchase" type="object" class="oe_stat_button" icon="shopping_cart" invisible="not aqua_container_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Purchase Order</span>
+                        <span class="o_stat_value"><field name="aqua_purchase_id" options="{'no_open': True}"/></span>
+                    </div>
+                </button>
+                <button name="action_aqua_view_container" type="object" class="oe_stat_button" icon="location_on" invisible="not aqua_container_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Container Tracking</span>
+                        <span class="o_stat_value"><field name="aqua_container_code"/></span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <widget name="web_ribbon" title="Reversed" bg_color="text-bg-danger" invisible="state != 'done' or aqua_sorting_state != 'cancel'"/>
+            </xpath>
+            <xpath expr="//sheet/group//field[@name='product_id']" position="before">
+                <field name="aqua_container_id" readonly="state != 'draft'" options="{'no_create': True}" context="{'aqua_show_consignment': True}"/>
+                <field name="aqua_product_ids" invisible="1"/>
+            </xpath>
+            <xpath expr="//sheet/group//field[@name='product_id']" position="attributes">
+                <attribute name="context">{}</attribute>
+                <attribute name="domain">[('id', 'in', aqua_product_ids)] if aqua_container_id else [('type', '=', 'consu')]</attribute>
+            </xpath>
+            <xpath expr="//label[@for='lot_producing_ids']" position="attributes">
+                <attribute name="invisible" add="aqua_container_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//label[@for='lot_producing_ids']/following-sibling::div[1]" position="attributes">
+                <attribute name="invisible" add="aqua_container_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="picking_type_id" options="{'no_quick_create': True}" readonly="state not in ('draft', 'confirmed')"/>
+                <field name="location_src_id" groups="stock.group_stock_multi_locations" options="{'no_create': True}" readonly="state != 'draft'"/>
+                <field name="location_dest_id" groups="stock.group_stock_multi_locations" options="{'no_create': True}" readonly="state != 'draft'"/>
+            </xpath>
+            <xpath expr="//page[@name='miscellaneous']/group/group[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='components']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='operations']" position="attributes">
+                <attribute name="string">Sorting Operations</attribute>
+            </xpath>
+            <xpath expr="//page[@name='finished_products']" position="attributes">
+                <attribute name="string">Sorted Products / Grades</attribute>
+            </xpath>
+            <xpath expr="//field[@name='move_byproduct_ids']/list/field[@name='product_uom_qty']" position="attributes">
+                <attribute name="sum">Total</attribute>
+            </xpath>
+            <xpath expr="//field[@name='move_byproduct_ids']/list/field[@name='quantity']" position="attributes">
+                <attribute name="readonly">state in ('done', 'cancel') or (not parent.aqua_container_id and has_tracking in ['lot', 'serial'])</attribute>
+                <attribute name="sum">Total</attribute>
+            </xpath>
+            <xpath expr="//field[@name='move_byproduct_ids']" position="after">
+                <group class="oe_subtotal_footer" invisible="state != 'draft' or not aqua_container_id">
+                    <field name="aqua_total_planned" string="Total"/>
+                    <field name="aqua_difference" string="Remaining to Distribute" decoration-danger="aqua_difference != 0" decoration-success="aqua_difference == 0"/>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Shipping Information" name="shipping" invisible="not aqua_container_id">
+                    <group>
+                        <group><field name="aqua_partner_id"/></group>
+                        <group><field name="aqua_purchase_id"/></group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_tree_view_aqua" model="ir.ui.view">
+        <field name="name">mrp.production.list.aqua</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="aqua_container_id" context="{'aqua_show_consignment': True}" optional="show"/>
+                <field name="aqua_shipment_id" optional="show"/>
+                <field name="aqua_partner_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mrp_production_filter_aqua" model="ir.ui.view">
+        <field name="name">mrp.production.search.aqua</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id'][1]" position="before">
+                <field name="aqua_container_id"/>
+                <field name="aqua_shipment_id"/>
+                <field name="aqua_purchase_id"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <group>
+                    <filter name="group_aqua_shipment" string="Shipment Order" context="{'group_by': 'aqua_shipment_id'}"/>
+                    <filter name="group_aqua_container" string="Container" context="{'group_by': 'aqua_container_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The Manufacturing app carries the name it has in Aqua, in every installed language -->
+    <function model="mrp.production" name="_aqua_rename_app"/>
+</odoo>

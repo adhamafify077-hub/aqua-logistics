@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lines of the units: shared by the three transport types -->
+    <record id="view_shipment_line_list" model="ir.ui.view">
+        <field name="name">aqua.shipment.line.list</field>
+        <field name="model">aqua.shipment.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0">
+                <field name="is_first" column_invisible="1"/>
+                <field name="shipment_state" column_invisible="1"/>
+                <field name="consignment_no" invisible="not is_first"/>
+                <field name="container_id" string="Container Code" readonly="1" invisible="not is_first"/>
+                <field name="unit_no" string="Container Number" placeholder="Write the number here..." invisible="not is_first" decoration-bf="is_first and shipment_state == 'draft'" readonly="shipment_state != 'draft'"/>
+                <field name="product_id"/>
+                <field name="quantity" string="Quantity in Container" readonly="shipment_state != 'draft'"/>
+                <field name="uom_id" column_invisible="parent.has_receipt"/>
+                <field name="stage" widget="badge" column_invisible="parent.state in ('draft', 'sold', 'closed')" decoration-muted="stage == 'new'" decoration-success="stage in ('arrived', 'delivered')" decoration-warning="stage not in ('new', 'arrived', 'delivered')"/>
+                <field name="receipt_id" column_invisible="not parent.has_receipt or parent.state in ('sold', 'closed')" optional="show"/>
+                <field name="received_qty" column_invisible="not parent.has_receipt"/>
+                <field name="bill_id" string="Vendor Bill" column_invisible="not parent.bill_count" optional="show"/>
+                <field name="bill_state" widget="badge" column_invisible="not parent.bill_count" decoration-muted="bill_state == 'no_bill'" decoration-danger="bill_state == 'not_paid'" decoration-warning="bill_state == 'partial'" decoration-success="bill_state == 'paid'"/>
+                <field name="stock_state" widget="badge" column_invisible="parent.state not in ('sold', 'closed')" decoration-success="stock_state == 'sold'" decoration-muted="stock_state == 'closed'"/>
+                <field name="next_step" column_invisible="1"/>
+                <button name="action_create_bill" type="object" string="Create Bill" class="btn-secondary" column_invisible="parent.next_step == False" invisible="next_step != 'bill'"/>
+                <button name="action_sort" type="object" string="Sorting" class="btn-primary" column_invisible="parent.next_step == False" invisible="next_step != 'sorting'" groups="aqua_logistics.group_aqua_user"/>
+            </list>
+        </field>
+    </record>
+    <!-- Several containers are waiting: choose the one to sort -->
+    <record id="view_shipment_line_list_sort" model="ir.ui.view">
+        <field name="name">aqua.shipment.line.list.sort</field>
+        <field name="model">aqua.shipment.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0" action="action_sort" type="object">
+                <field name="consignment_no"/>
+                <field name="unit_no" string="Container Number"/>
+                <field name="product_id"/>
+                <field name="to_sort_qty"/>
+                <button name="action_sort" type="object" string="Sorting" class="btn-primary"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_shipment_line_list_land" model="ir.ui.view">
+        <field name="name">aqua.shipment.line.list.land</field>
+        <field name="model">aqua.shipment.line</field>
+        <field name="inherit_id" ref="view_shipment_line_list"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <field name="container_id" position="attributes"><attribute name="string">Truck Code</attribute></field>
+            <field name="unit_no" position="attributes"><attribute name="string">Truck Number</attribute></field>
+            <field name="quantity" position="attributes"><attribute name="string">Quantity in Truck</attribute></field>
+            <field name="product_id" position="after">
+                <field name="origin_country_id" options="{'no_create': True}" readonly="shipment_state == 'closed'"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_shipment_line_list_air" model="ir.ui.view">
+        <field name="name">aqua.shipment.line.list.air</field>
+        <field name="model">aqua.shipment.line</field>
+        <field name="inherit_id" ref="view_shipment_line_list"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <field name="container_id" position="attributes"><attribute name="string">Shipment Code</attribute></field>
+            <field name="unit_no" position="attributes"><attribute name="string">Air Waybill (AWB)</attribute></field>
+            <field name="quantity" position="attributes"><attribute name="string">Quantity</attribute></field>
+            <field name="product_id" position="after">
+                <field name="origin_country_id" options="{'no_create': True}" readonly="shipment_state == 'closed'"/>
+            </field>
+            <field name="uom_id" position="after">
+                <field name="pallets" readonly="shipment_state != 'draft'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_shipment_form" model="ir.ui.view">
+        <field name="name">aqua.shipment.form</field>
+        <field name="model">aqua.shipment</field>
+        <field name="arch" type="xml">
+            <form create="0" class="o_aqua_shipment_form">
+                <header>
+                    <button name="action_generate_units" type="object" string="Generate Containers" class="oe_highlight" invisible="state != 'draft' or transport_type != 'sea' or unit_count == container_count"/>
+                    <button name="action_generate_units" type="object" string="Generate Trucks" class="oe_highlight" invisible="state != 'draft' or transport_type != 'land' or unit_count == container_count"/>
+                    <button name="action_generate_units" type="object" string="Generate Waybills" class="oe_highlight" invisible="state != 'draft' or transport_type != 'air' or unit_count == container_count"/>
+                    <button name="action_confirm" type="object" string="Confirm Shipment" class="oe_highlight" invisible="state != 'draft' or unit_count != container_count"/>
+                    <button name="action_confirm" type="object" string="Confirm Shipment" invisible="state != 'draft' or unit_count == container_count"/>
+                    <button name="action_create_bills" type="object" string="Create Bill" class="oe_highlight" invisible="next_step != 'bill'"/>
+                    <button name="action_sort" type="object" string="Sorting" class="oe_highlight" invisible="next_step != 'sorting'" groups="aqua_logistics.group_aqua_user"/>
+                    <button name="action_close" type="object" string="Close Shipment" class="oe_highlight" invisible="state != 'sold'"/>
+                    <button name="action_open_trace" type="object" string="Shipment Tracking Report" invisible="not has_receipt"/>
+                    <button name="action_open_settlement" type="object" string="Supplier Settlement" invisible="not has_receipt"/>
+                    <button name="action_open_sales_statement" type="object" string="Sales Statement" invisible="not has_receipt"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="has_receipt" invisible="1"/>
+                    <field name="next_step" invisible="1"/>
+                    <field name="payment_state" invisible="1"/>
+                    <field name="arrival_state" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_purchase" type="object" class="oe_stat_button" icon="shopping_cart">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Purchase Order</span>
+                                <span class="o_stat_value"><field name="purchase_id" options="{'no_open': True}"/></span>
+                            </div>
+                        </button>
+                        <button name="action_view_containers" type="object" class="oe_stat_button" icon="location_on" invisible="state == 'draft'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="container_count"/></span>
+                                <span class="o_stat_text" invisible="transport_type != 'sea'">Container Tracking</span>
+                                <span class="o_stat_text" invisible="transport_type != 'land'">Truck Tracking</span>
+                                <span class="o_stat_text" invisible="transport_type != 'air'">Waybill Tracking</span>
+                            </div>
+                        </button>
+                        <button name="action_view_receipts" type="object" class="oe_stat_button" icon="local_shipping" invisible="not picking_count">
+                            <field name="picking_count" widget="statinfo" string="Receipt"/>
+                        </button>
+                        <button name="action_view_bills" type="object" class="oe_stat_button" icon="edit_square" invisible="not bill_count">
+                            <field name="bill_count" widget="statinfo" string="Vendor Bills"/>
+                        </button>
+                        <button name="action_view_sortings" type="object" class="oe_stat_button" icon="category" invisible="not sorting_count">
+                            <field name="sorting_count" widget="statinfo" string="Sorting Orders"/>
+                        </button>
+                        <button name="action_view_sales" type="object" class="oe_stat_button" icon="sell" invisible="not sale_count">
+                            <field name="sale_count" widget="statinfo" string="Sales Orders"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label">Shipment Order</span>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="state != 'draft' or container_count">
+                        <field name="origin_note" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not missing_note">
+                        <field name="missing_note" class="oe_inline"/>
+                    </div>
+                    <group>
+                        <group>
+                            <label for="transport_type"/>
+                            <div>
+                                <field name="transport_type" class="oe_inline"/>
+                                <i class="oi oi-filled text-muted ms-2" data-icon="lock" title="Taken from the purchase order"/>
+                            </div>
+                            <field name="partner_id"/>
+                            <field name="bl_number" invisible="transport_type != 'sea'" placeholder="Enter the BL number..." readonly="state == 'closed'"/>
+                            <field name="broker_id" placeholder="Choose the broker..." invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+                            <field name="customs_no" placeholder="Enter the declaration number..." invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+                            <field name="invoice_ref" placeholder="Enter the invoice number..." invisible="transport_type == 'sea'" readonly="state == 'closed'"/>
+                            <field name="invoice_date" placeholder="Choose the date..." invisible="transport_type != 'land'" readonly="state == 'closed'"/>
+                            <field name="unit_count" string="Number of Containers" invisible="transport_type != 'sea'" readonly="state != 'draft'"/>
+                            <field name="unit_count" string="Number of Trucks" invisible="transport_type != 'land'" readonly="state != 'draft'"/>
+                            <field name="unit_count" string="Number of Waybills" invisible="transport_type != 'air'" readonly="state != 'draft'"/>
+                            <field name="payment_label" widget="badge" decoration-danger="payment_state == 'not_paid'" decoration-warning="payment_state == 'partial'" decoration-success="payment_state == 'paid'"/>
+                        </group>
+                        <group>
+                            <field name="purchase_id"/>
+                            <field name="invoice_ref" placeholder="Enter the invoice number..." invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+                            <field name="shipping_line_id" invisible="transport_type != 'sea'" placeholder="Choose the shipping line..." readonly="state == 'closed'"/>
+                            <field name="border_id" invisible="transport_type != 'land'" placeholder="Choose the border..." readonly="state == 'closed'"/>
+                            <field name="broker_id" placeholder="Choose the broker..." invisible="transport_type != 'land'" readonly="state == 'closed'"/>
+                            <field name="airline_id" invisible="transport_type != 'air'" placeholder="Choose the airline..." readonly="state == 'closed'"/>
+                            <field name="eta" invisible="transport_type == 'land'" placeholder="Choose the date..." readonly="state not in ('draft', 'incoming')"/>
+                            <field name="customs_date" placeholder="Choose the date..." invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+                            <field name="picking_type_id" options="{'no_open': True}"/>
+                            <field name="arrival_label" widget="badge" decoration-muted="arrival_state == 'none'" decoration-warning="arrival_state == 'partial'" decoration-success="arrival_state == 'done'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Containers" name="containers" invisible="transport_type != 'sea'">
+                            <field name="line_ids" readonly="state == 'closed'" context="{'list_view_ref': 'aqua_logistics.view_shipment_line_list'}"/>
+                            <field name="match_html" nolabel="1" invisible="state != 'draft' or not container_count"/>
+                        </page>
+                        <page string="Trucks" name="trucks" invisible="transport_type != 'land'">
+                            <field name="line_ids" readonly="state == 'closed'" context="{'list_view_ref': 'aqua_logistics.view_shipment_line_list_land'}"/>
+                            <field name="match_html" nolabel="1" invisible="state != 'draft' or not container_count"/>
+                        </page>
+                        <page string="Waybills" name="waybills" invisible="transport_type != 'air'">
+                            <field name="line_ids" readonly="state == 'closed'" context="{'list_view_ref': 'aqua_logistics.view_shipment_line_list_air'}"/>
+                            <field name="match_html" nolabel="1" invisible="state != 'draft' or not container_count"/>
+                        </page>
+                        <page string="Products" name="products">
+                            <field name="match_html" nolabel="1"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shipment_list" model="ir.ui.view">
+        <field name="name">aqua.shipment.list</field>
+        <field name="model">aqua.shipment</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="name" decoration-bf="1"/>
+                <field name="purchase_id"/>
+                <field name="transport_type" string="Type" widget="badge" decoration-info="transport_type == 'sea'" decoration-primary="transport_type == 'land'" decoration-warning="transport_type == 'air'"/>
+                <field name="partner_id"/>
+                <field name="container_count" string="Count"/>
+                <field name="arrived_count"/>
+                <field name="eta" string="Expected Arrival"/>
+                <field name="payment_state" widget="badge" decoration-danger="payment_state == 'not_paid'" decoration-warning="payment_state == 'partial'" decoration-success="payment_state == 'paid'"/>
+                <field name="state" widget="badge" decoration-muted="state in ('draft', 'closed')" decoration-info="state == 'incoming'" decoration-success="state in ('received', 'sold')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shipment_kanban" model="ir.ui.view">
+        <field name="name">aqua.shipment.kanban</field>
+        <field name="model">aqua.shipment</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" group_create="0" group_edit="0" group_delete="0" create="0">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="partner_id"/>
+                        <field name="transport_type"/>
+                        <field name="arrival_label"/>
+                        <field name="eta"/>
+                        <footer>
+                            <field name="payment_state" widget="badge" decoration-danger="payment_state == 'not_paid'" decoration-warning="payment_state == 'partial'" decoration-success="payment_state == 'paid'"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_shipment_search" model="ir.ui.view">
+        <field name="name">aqua.shipment.search</field>
+        <field name="model">aqua.shipment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="purchase_id"/>
+                <field name="partner_id"/>
+                <field name="container_ids" string="Container" filter_domain="['|', '|', ('container_ids.name', 'ilike', self), ('container_ids.unit_no', 'ilike', self), ('container_ids.consignment_no', 'ilike', self)]"/>
+                <field name="bl_number"/>
+                <filter name="sea" string="Sea" domain="[('transport_type', '=', 'sea')]"/>
+                <filter name="land" string="Land" domain="[('transport_type', '=', 'land')]"/>
+                <filter name="air" string="Air" domain="[('transport_type', '=', 'air')]"/>
+                <separator/>
+                <filter name="open" string="Not Closed" domain="[('state', '!=', 'closed')]"/>
+                <filter name="unpaid" string="Not Paid" domain="[('payment_state', '=', 'not_paid')]"/>
+                <filter name="partial" string="Partially Paid" domain="[('payment_state', '=', 'partial')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_type" string="Transport Type" context="{'group_by': 'transport_type'}"/>
+                    <filter name="group_partner" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_eta" string="Expected Arrival" context="{'group_by': 'eta:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_shipment" model="ir.actions.act_window">
+        <field name="name">Shipment Orders</field>
+        <field name="res_model">aqua.shipment</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No shipment orders yet</p>
+            <p>Confirm an import purchase order, then press Create Shipment Order on it.</p>
+        </field>
+    </record>
+
+    <record id="action_suppliers" model="ir.actions.act_window">
+        <field name="name">Suppliers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('supplier_rank', '&gt;', 0)]</field>
+        <field name="context">{'res_partner_search_mode': 'supplier', 'default_is_company': True, 'default_supplier_rank': 1}</field>
+    </record>
+
+    <record id="view_partner_form_aqua" model="ir.ui.view">
+        <field name="name">res.partner.form.aqua</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="before">
+                <field name="aqua_vendor_code" groups="aqua_logistics.group_aqua_user" invisible="not aqua_vendor_code"/>
+            </field>
+        </field>
+    </record>
+</odoo>

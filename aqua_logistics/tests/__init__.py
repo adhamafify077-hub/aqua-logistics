@@ -1,1 +1,1 @@
-from . import test_shipment
+from . import test_logistics_cycle

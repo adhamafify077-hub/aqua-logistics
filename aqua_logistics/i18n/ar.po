@@ -1,0 +1,3742 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* aqua_logistics
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e-20261114\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 07:56+0000\n"
+"PO-Revision-Date: 2026-12-28 07:56+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: aqua_logistics
+#: model:ir.module.module,description:base.module_aqua_logistics
+msgid ""
+"\n"
+"Aqua Logistics\n"
+"==============\n"
+"* Shipment orders created from the purchase order (sea, land, air)\n"
+"* One tracking record per container, truck or air waybill, with its own stages\n"
+"* Receipt, vendor bill, sorting, expenses and landed costs per container\n"
+"* Sales, statements and closing per container\n"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_mrp_production__state
+msgid ""
+" * Draft: The MO is not confirmed yet.\n"
+" * Confirmed: The MO is confirmed, the stock rules and the reordering of the components are trigerred.\n"
+" * In Progress: The production has started (on the MO or on the WO).\n"
+" * To Close: The production is done, the MO has to be closed.\n"
+" * Done: The MO is closed, the stock moves are posted. \n"
+" * Cancelled: The MO has been cancelled, can't be confirmed anymore."
+msgstr ""
+" * مسودة: لم يتم تأكيد أمر التصنيع بعد.\n"
+" * تم التأكيد: تم تأكيد أمر التصنيع، وتشغيل قواعد المخزون وإعادة طلب المكونات.\n"
+" * قيد العمل: لقد بدأ الإنتاج (في أمر التصنيع أو أمر العمل).\n"
+" * بانتظار الإغلاق: انتهى الإنتاج ويجب إغلاق أمر التصنيع.\n"
+" * انتهى: تم إغلاق أمر التصنيع، وترحيل حركات المخزون. \n"
+" * ملغي: تم إلغاء أمر التصنيع ولا يمكن تأكيده بعد الآن."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+msgid ""
+"%(order)s is already billed as a whole by %(bills)s. Cancel that bill first,"
+" then create one bill per container."
+msgstr ""
+"%(order)s متفوتر بالكامل في %(bills)s. ألغِ هذه الفاتورة أولًا، ثم أنشئ "
+"فاتورة لكل حاوية."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+msgid "%(taken)s of %(available)s"
+msgstr "%(taken)s من %(available)s"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/stock_move.py:0
+msgid "%(value)s for %(quantity)s %(unit)s from %(bills)s"
+msgstr "%(value)s مقابل %(quantity)s %(unit)s من %(bills)s"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/stock_move.py:0
+msgid "%(value)s for %(quantity)s %(unit)s from sorting %(sorting)s"
+msgstr "%(value)s مقابل %(quantity)s %(unit)s من الفرز %(sorting)s"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/product.py:0
+msgid ""
+"%s is a shipment product. Choose the sorted product (size or grade) instead."
+msgstr "«%s» منتج شحنة. اختر المنتج المفروز (المقاس أو الدرجة) بدلًا منه."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+msgid ""
+"%s is sold after sorting. Choose the sorted products (sizes or grades) on "
+"the order lines."
+msgstr ""
+"«%s» يُباع بعد الفرز. اختر المنتجات المفروزة (المقاسات أو الدرجات) في بنود "
+"الأمر."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid ""
+"%s was already moved, damaged or sold, so the sorting cannot be reversed."
+msgstr "تم نقل أو إتلاف أو بيع كمية من %s، لذلك لا يمكن عكس الفرز."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid ""
+"<i class=\"oi oi-filled text-muted ms-2\" data-icon=\"lock\" title=\"Taken "
+"from the purchase order\"/>"
+msgstr ""
+"<i class=\"oi oi-filled text-muted ms-2\" data-icon=\"lock\" title=\"من أمر "
+"الشراء\"/>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid ""
+"<span class=\"o_form_label\" invisible=\"transport_type != 'sea'\">Container Tracking</span>\n"
+"                        <span class=\"o_form_label\" invisible=\"transport_type != 'land'\">Truck Tracking</span>\n"
+"                        <span class=\"o_form_label\" invisible=\"transport_type != 'air'\">Air Waybill Tracking</span>"
+msgstr ""
+"<span class=\"o_form_label\" invisible=\"transport_type != 'sea'\">تتبع الحاوية</span>\n"
+"                        <span class=\"o_form_label\" invisible=\"transport_type != 'land'\">تتبع الشاحنة</span>\n"
+"                        <span class=\"o_form_label\" invisible=\"transport_type != 'air'\">تتبع البوليصة الجوية</span>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "<span class=\"o_form_label\">Shipment Order</span>"
+msgstr "<span class=\"o_form_label\">أمر الشحنة</span>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid ""
+"<span class=\"o_stat_text\" invisible=\"transport_type != 'sea'\">Container Tracking</span>\n"
+"                                <span class=\"o_stat_text\" invisible=\"transport_type != 'land'\">Truck Tracking</span>\n"
+"                                <span class=\"o_stat_text\" invisible=\"transport_type != 'air'\">Waybill Tracking</span>"
+msgstr ""
+"<span class=\"o_stat_text\" invisible=\"transport_type != 'sea'\">تتبع الحاويات</span>\n"
+"                                <span class=\"o_stat_text\" invisible=\"transport_type != 'land'\">تتبع الشاحنات</span>\n"
+"                                <span class=\"o_stat_text\" invisible=\"transport_type != 'air'\">تتبع البوالص</span>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_scrap_move_form_aqua
+msgid "<span class=\"o_stat_text\">Container Tracking</span>"
+msgstr "<span class=\"o_stat_text\">تتبع الحاوية</span>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "<span class=\"o_stat_text\">Purchase Order</span>"
+msgstr "<span class=\"o_stat_text\">أمر الشراء</span>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "<span class=\"o_stat_text\">Shipment Order</span>"
+msgstr "<span class=\"o_stat_text\">أمر الشحنة</span>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_move_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_picking_form_aqua
+msgid "<span class=\"o_stat_text\">Shipment</span>"
+msgstr "<span class=\"o_stat_text\">الشحنة</span>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_transfer_form
+msgid "<span class=\"o_stat_text\">Transfer</span>"
+msgstr "<span class=\"o_stat_text\">التحويل</span>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "<strong>Consignment No.</strong>"
+msgstr "<strong>رقم الإرسالية</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "<strong>Container Number</strong>"
+msgstr "<strong>رقم الحاوية</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+msgid "<strong>Destination Location</strong>"
+msgstr "<strong>موقع الوجهة</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "<strong>Product to Sort</strong>"
+msgstr "<strong>المنتج المراد فرزه</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "<strong>Quantity</strong>"
+msgstr "<strong>الكمية</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "<strong>Responsible</strong>"
+msgstr "<strong>المسؤول</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+msgid "<strong>Source Location</strong>"
+msgstr "<strong>موقع المصدر</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "<strong>Start Date</strong>"
+msgstr "<strong>تاريخ البدء</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+msgid "<strong>Status</strong>"
+msgstr "<strong>الحالة</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "<strong>Supplier</strong>"
+msgstr "<strong>المورد</strong>"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+msgid "<strong>Transfer Date</strong>"
+msgstr "<strong>تاريخ التحويل</strong>"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "A shipment is closed after all its units are sold."
+msgstr "تُغلق الشحنة بعد بيع كل حاوياتها."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "A sorting is reversed as a whole."
+msgstr "يُعكس أمر الفرز بالكامل."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_needaction
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_needaction
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_exception_decoration
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_exception_decoration
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_plans_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_plans_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_plans_ids
+msgid "Activity Plans"
+msgstr "خطط النشاط"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_state
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_state
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_type_icon
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_type_icon
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Add Landed Costs"
+msgstr "إضافة التكاليف الإضافية"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Add a Line with the Rest"
+msgstr "إضافة بند بالباقي"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_transfer.py:0
+msgid "Add the products to transfer first."
+msgstr "أضف المنتجات المطلوب تحويلها أولًا."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Add the sorted products and their quantities first."
+msgstr "أضف المنتجات المفروزة وكمياتها أولًا."
+
+#. module: aqua_logistics
+#: model:res.groups,name:aqua_logistics.group_aqua_manager
+msgid "Administrator"
+msgstr "مسؤول"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_party_report__transport_type__air
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__transport_type__air
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_log__transport_type__air
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__transport_type__air
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__purchase_order__aqua_transport_type__air
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stage_report_search
+msgid "Air"
+msgstr "جوي"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_picking_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list_air
+msgid "Air Waybill (AWB)"
+msgstr "رقم البوليصة (AWB)"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__airline_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__airline_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__airline_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__airline_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_search
+msgid "Airline"
+msgstr "شركة الطيران"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__amount
+msgid "Amount"
+msgstr "مبلغ"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_transfer.py:0
+msgid ""
+"An approved transfer cannot be cancelled. Transfer the goods back instead."
+msgstr "لا يمكن إلغاء تحويل تمت الموافقة عليه. أنشئ تحويلًا عكسيًا."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_transfer.py:0
+msgid "An approved transfer cannot be deleted."
+msgstr "لا يمكن حذف تحويل تمت الموافقة عليه."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__analytic_account_id
+msgid "Analytic Account"
+msgstr "الحساب التحليلي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_landed_cost__target_model
+msgid "Apply On"
+msgstr "التطبيق على"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_transfer_form
+msgid "Approve"
+msgstr "موافقة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_transfer__state__approved
+msgid "Approved"
+msgstr "تمت الموافقة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_available_container_ids
+msgid "Aqua Available Container"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_available_product_ids
+msgid "Aqua Available Product"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_available_supplier_ids
+msgid "Aqua Available Supplier"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_container_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_container_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order__aqua_container_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_landed_cost__aqua_container_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__aqua_container_count
+msgid "Aqua Container Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_difference
+msgid "Aqua Difference"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_landed_cost_count
+msgid "Aqua Landed Cost Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.module.module,shortdesc:base.module_aqua_logistics
+msgid "Aqua Logistics"
+msgstr "أكوا - الشحنات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order__aqua_no_stock
+msgid "Aqua No Stock"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_output_count
+msgid "Aqua Output Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order__aqua_shipment_count
+msgid "Aqua Shipment Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order__aqua_sorting_count
+msgid "Aqua Sorting Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_total_planned
+msgid "Aqua Total Planned"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__arrival_state
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_list
+msgid "Arrival"
+msgstr "الوصول"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__arrival_state
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__arrival_label
+msgid "Arrival Status"
+msgstr "حالة الوصول"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_report_arrivals
+#: model:ir.ui.menu,name:aqua_logistics.menu_report_arrivals
+msgid "Arrivals and Delays"
+msgstr "الوصول والتأخير"
+
+#. module: aqua_logistics
+#. odoo-javascript
+#: code:addons/aqua_logistics/static/src/arrivals_dashboard.xml:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__arrived
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__is_arrived
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__arrival_state__arrived
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__due_state__arrived
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__arrived
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_land__arrived
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_sea__arrived
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__arrival_state__done
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__arrived
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stage_report_search
+msgid "Arrived"
+msgstr "وصلت"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Arrived %(count)s of %(total)s"
+msgstr "وصل %(count)s من %(total)s"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__arrived_count
+msgid "Arrived Units"
+msgstr "وصل منها"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__at_port
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_sea__at_port
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__at_port
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Arrived at Port"
+msgstr "وصلت الميناء"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+msgid "Arriving This Week"
+msgstr "تصل هذا الأسبوع"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+msgid "At Port or Border"
+msgstr "في الميناء أو المنفذ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__at_border
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_land__at_border
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__at_border
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "At the Border"
+msgstr "في المنفذ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_attachment_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_attachment_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__attachment_ids
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Attachments"
+msgstr "المرفقات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__available
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Available"
+msgstr "المتاح"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_list
+msgid "Average"
+msgstr "المتوسط"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__days
+msgid "Average Days"
+msgstr "متوسط الأيام"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__delay_days
+msgid "Average Days After Due Date"
+msgstr "متوسط الأيام بعد الموعد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__trip_days
+msgid "Average Total Until Arrival"
+msgstr "متوسط الإجمالي حتى الوصول"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_bl_number
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_bl_number
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__aqua_bl_number
+msgid "BL Number"
+msgstr "بوليصة الشحن"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Back"
+msgstr "رجوع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__bill_id
+msgid "Bill"
+msgstr "فاتورة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__bill_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__bill_count
+msgid "Bill Count"
+msgstr "عدد الفواتير"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_expense_list
+msgid "Bill Number"
+msgstr "رقم الفاتورة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__bill_state
+msgid "Bill State"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__bill_status
+msgid "Bill Status"
+msgstr "حالة الفاتورة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__bl_number
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__bl_number
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__bl_number
+msgid "Bill of Lading (BL)"
+msgstr "رقم البوليصة (BL)"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_mrp_production__bom_id
+msgid ""
+"Bills of Materials, also called recipes, are used to autocomplete components"
+" and work order instructions."
+msgstr ""
+"قوائم المواد، وتسمى أيضاً بالوصفات، تُستخدَم لإكمال المكونات تلقائياً "
+"وإرشادات أمر العمل."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__border_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__border_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__border_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__border_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_search
+msgid "Border"
+msgstr "المنفذ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__exit_date
+msgid "Border Exit Date"
+msgstr "تاريخ الخروج من المنفذ"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_border
+#: model:ir.ui.menu,name:aqua_logistics.menu_borders
+msgid "Borders"
+msgstr "المنافذ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_broker_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_broker_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__aqua_broker_id
+msgid "Broker"
+msgstr "المخلص الجمركي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__can_correct
+msgid "Can Correct"
+msgstr ""
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_transfer_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_transfer__state__cancel
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__aqua_sorting_state__cancel
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__state__cancel
+msgid "Cancelled"
+msgstr "ملغي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_carrier_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_carrier_id
+msgid "Carrier"
+msgstr "شركة النقل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__account_move__aqua_payment_kind__cash
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__sale_order__aqua_payment_kind__cash
+msgid "Cash"
+msgstr "نقدي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__kind
+msgid "Charge Type"
+msgstr "نوع الرسوم"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__charge_ids
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Charges"
+msgstr "الرسوم"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__charge_bill_ids
+msgid "Charges Bills"
+msgstr "فواتير الرسوم"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Choose What to Sort"
+msgstr "اختر الحاوية المراد فرزها"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_order_form_aqua
+msgid "Choose a container..."
+msgstr "اختر الحاوية..."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_order_form_aqua
+msgid "Choose a supplier..."
+msgstr "اختر المورد..."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Choose the airline..."
+msgstr "اختر شركة الطيران..."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Choose the border..."
+msgstr "اختر المنفذ..."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Choose the broker..."
+msgstr "اختر المخلص الجمركي..."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/wizard/aqua_notice.py:0
+msgid "Choose the container on every line before confirming."
+msgstr "اختر الحاوية في كل بند قبل التأكيد."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_account_bank_statement_line__aqua_expense_container_id
+#: model:ir.model.fields,help:aqua_logistics.field_account_move__aqua_expense_container_id
+msgid "Choose the container to record this bill as one of its expenses."
+msgstr "اختر الحاوية لتسجيل هذه الفاتورة ضمن مصاريفها."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Choose the date..."
+msgstr "اختر التاريخ..."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Choose the shipping line..."
+msgstr "اختر شركة الشحن..."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/purchase_order.py:0
+msgid "Choose the transport type (sea, land or air) before confirming %s."
+msgstr "اختر نوع الشحن (بحري أو بري أو جوي) قبل تأكيد %s."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container_charge.py:0
+msgid "Choose who bills these charges."
+msgstr "اختر الجهة التي تُسجل عليها فاتورة هذه الرسوم."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__clearance_invoice_no
+msgid "Clearance Invoice No."
+msgstr "رقم فاتورة التخليص"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__clearance_locked
+msgid "Clearance Locked"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__clearance_no
+msgid "Clearance No."
+msgstr "رقم الفسح"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__charges_clearance
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__kind__clearance
+msgid "Clearance and Port Charges"
+msgstr "رسوم التخليص والميناء"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__cleared
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_sea__cleared
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__cleared
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Cleared"
+msgstr "تم الفسح"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Close Shipment"
+msgstr "إغلاق الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__state__closed
+msgid "Closed"
+msgstr "مغلق"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_container_code
+msgid "Code"
+msgstr "الكود"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_res_company
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__company_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Complete the Shipment Data"
+msgstr "استكمال بيانات الشحنة"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/wizard/aqua_notice.py:0
+msgid "Complete the following data before confirming:"
+msgstr "يلزم استكمال البيانات التالية قبل التأكيد:"
+
+#. module: aqua_logistics
+#: model:ir.ui.menu,name:aqua_logistics.menu_config
+msgid "Configuration"
+msgstr "التهيئة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Confirm Bill"
+msgstr "تأكيد الفاتورة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Confirm Shipment"
+msgstr "تأكيد الشحنة"
+
+#. module: aqua_logistics
+#: model_terms:ir.actions.act_window,help:aqua_logistics.action_shipment
+msgid ""
+"Confirm an import purchase order, then press Create Shipment Order on it."
+msgstr "أكّد أمر شراء خارجي، ثم اضغط إنشاء أمر الشحنة."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/purchase_order.py:0
+msgid "Confirm the purchase order first."
+msgstr "أكّد أمر الشراء أولًا."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+msgid "Confirm the shipment order first."
+msgstr "أكّد أمر الشحنة أولًا."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid ""
+"Confirm the vendor bill first, so its cost moves to the sorted products."
+msgstr "أكّد فاتورة المورد أولًا، حتى تنتقل تكلفتها إلى المنتجات المفروزة."
+
+#. module: aqua_logistics
+#: model:product.category,name:aqua_logistics.product_category_consignment
+msgid "Consignment Goods"
+msgstr "منتجات الإرساليات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__consignment_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__consignment_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__consignment_no
+msgid "Consignment No."
+msgstr "رقم الإرسالية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_consignment_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_consignment_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_consignment_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__aqua_consignment_no
+msgid "Consignment Number"
+msgstr "رقم الإرسالية"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_report_sales
+#: model:ir.ui.menu,name:aqua_logistics.menu_report_sales
+msgid "Consignment Sales Statement"
+msgstr "كشف مبيعات الإرسالية"
+
+#. module: aqua_logistics
+#: model:account.analytic.plan,name:aqua_logistics.analytic_plan_consignment
+msgid "Consignments"
+msgstr "الإرساليات"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_lot__aqua_container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move__aqua_container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__aqua_container_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_report_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_mrp_production_filter_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+msgid "Container"
+msgstr "الحاوية"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Container %s"
+msgstr "الحاوية %s"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_expense_list
+msgid "Container / Consignment"
+msgstr "الحاوية / الإرسالية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__unit_no
+msgid "Container / Truck / AWB No."
+msgstr "الحاوية / الشاحنة / البوليصة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__container_id
+msgid "Container / Truck / Waybill"
+msgstr "الحاوية / الشاحنة / البوليصة"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_container_charge
+msgid "Container Charge"
+msgstr "رسوم الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_report_charges
+#: model:ir.ui.menu,name:aqua_logistics.menu_report_charges
+msgid "Container Charges"
+msgstr "رسوم الحاويات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list
+msgid "Container Code"
+msgstr "كود الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__container_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__container_count
+msgid "Container Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_container_expenses
+#: model:ir.ui.menu,name:aqua_logistics.menu_expenses
+msgid "Container Expenses"
+msgstr "مصاريف الحاويات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Container Follow-up"
+msgstr "متابعة الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_transfer
+msgid "Container Internal Transfer"
+msgstr "تحويل داخلي للحاويات"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_transfer_line
+msgid "Container Internal Transfer Line"
+msgstr "بند تحويل داخلي للحاويات"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_unit_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_unit_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__unit_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_unit_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__aqua_unit_no
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_picking_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_charges_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list_sort
+msgid "Container Number"
+msgstr "رقم الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_product_ids
+msgid "Container Products"
+msgstr "منتجات الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_sorting_state
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move__aqua_sorting_state
+msgid "Container Sorting Status"
+msgstr "حالة فرز الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_container_report
+msgid "Container Statement"
+msgstr "كشف الحاوية"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_move_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_order_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_picking_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stock_landed_cost_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_transfer_form
+msgid "Container Tracking"
+msgstr "تتبع الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_container
+msgid "Container, Truck or Air Waybill"
+msgstr "حاوية أو شاحنة أو بوليصة جوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__container_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__container_ids
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Containers"
+msgstr "الحاويات"
+
+#. module: aqua_logistics
+#: model_terms:ir.actions.act_window,help:aqua_logistics.action_container
+msgid ""
+"Containers, trucks and waybills appear here after their shipment order is "
+"confirmed."
+msgstr "تظهر الحاويات والشاحنات والبوالص هنا بعد تأكيد أمر الشحنة."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Continue Anyway"
+msgstr "متابعة مع التكرار"
+
+#. module: aqua_logistics
+#: model:res.groups,comment:aqua_logistics.group_aqua_manager
+msgid ""
+"Corrects the data of past stages, reverses sorting and configures borders."
+msgstr "يصحح بيانات المراحل السابقة ويعكس الفرز ويضبط المنافذ."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_list
+msgid "Count"
+msgstr "العدد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__country_id
+msgid "Country"
+msgstr "الدولة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__next_action__bill
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__next_step__bill
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment_line__next_step__bill
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list
+msgid "Create Bill"
+msgstr "إنشاء الفاتورة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Create Payment"
+msgstr "إنشاء الدفع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__next_action__receipt
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Create Receipt"
+msgstr "إنشاء الاستلام"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.purchase_order_form_aqua
+msgid "Create Shipment Order"
+msgstr "إنشاء أمر الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__next_action__sorting
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Create Sorting"
+msgstr "إنشاء الفرز"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/purchase_order.py:0
+msgid ""
+"Create the bills of the import orders separately from the other orders."
+msgstr "أنشئ فواتير المشتريات الخارجية وحدها، منفصلة عن الأوامر الأخرى."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__create_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__create_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: aqua_logistics
+#: model:res.groups,comment:aqua_logistics.group_aqua_user
+msgid ""
+"Creates shipments, follows containers and records sorting and transfers."
+msgstr "ينشئ الشحنات ويتابع الحاويات ويسجل الفرز والتحويلات."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__currency_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__currency_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_search
+msgid "Customer"
+msgstr "العميل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__broker_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__broker_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__broker_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_search
+msgid "Customs Broker"
+msgstr "المخلص الجمركي"
+
+#. module: aqua_logistics
+#: model:product.template,name:aqua_logistics.expense_clearance_product_template
+msgid "Customs Clearance"
+msgstr "تخليص جمركي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__customs_date
+msgid "Customs Declaration Date"
+msgstr "تاريخ البيان الجمركي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__customs_no
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__customs_no
+msgid "Customs Declaration No."
+msgstr "رقم البيان الجمركي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__customs_invoice_no
+msgid "Customs Invoice No."
+msgstr "رقم الفاتورة الجمركية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__scrapped_qty
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__scrapped_qty
+msgid "Damaged Quantity"
+msgstr "الكمية التالفة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_expense_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stage_report_search
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_stock_move__aqua_sorting_date
+msgid ""
+"Date you plan to start production or date you actually started production."
+msgstr ""
+"التاريخ الذي تخطط بدء الإنتاج فيه أو التاريخ الذي بدأت فيه الإنتاج بالفعل."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__days
+msgid "Days"
+msgstr "الأيام"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__delay_days
+msgid "Days After Due Date"
+msgstr "الأيام بعد الموعد"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/wizard/aqua_notice.py:0
+msgid ""
+"Declaration %s is registered on another shipment. Review it before "
+"continuing."
+msgstr "رقم البيان %s مسجل على شحنة أخرى. راجعه قبل المتابعة."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__picking_type_id
+msgid "Deliver To"
+msgstr "التوصيل إلى"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_list
+msgid "Delivered"
+msgstr "تم التوصيل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__aqua_delivered_qty
+msgid "Delivered Quantity"
+msgstr "الكمية المسلّمة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__location_dest_id
+msgid "Destination Location"
+msgstr "موقع الوجهة"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Difference"
+msgstr "الفرق"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__transport_method__direct
+msgid "Direct"
+msgstr "مباشر"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_unbuild__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_product_category__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_product_product__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_product_template__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order_line__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_res_company__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_res_partner__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_landed_cost__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_landed_cost_lines__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_rule__display_name
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__diversion
+msgid "Diverted To"
+msgstr "التحويل لجهة أخرى"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__docs_submitted
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_air__docs_submitted
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__docs_submitted
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Documents Submitted to Agriculture"
+msgstr "تسليم الأوراق للزراعة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__bill_state__draft
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__bill_status__draft
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__state__draft
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_transfer__state__draft
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__aqua_sorting_state__draft
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__driver_name
+msgid "Driver"
+msgstr "السائق"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Driver Name"
+msgstr "اسم السائق"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__driver_phone
+msgid "Driver Phone"
+msgstr "هاتف السائق"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_notice__kind__duplicate
+msgid "Duplicate Customs Number"
+msgstr "رقم بيان جمركي مكرر"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_report_stages
+#: model:ir.ui.menu,name:aqua_logistics.menu_report_stages
+msgid "Duration of Each Stage"
+msgstr "مدة كل مرحلة"
+
+#. module: aqua_logistics
+#: model:ir.model.constraint,message:aqua_logistics.constraint_aqua_container_charge_kind_unique
+msgid "Each charge type appears once per container."
+msgstr "كل نوع رسوم يظهر مرة واحدة للحاوية."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/wizard/aqua_notice.py:0
+msgid ""
+"Each line sells from one container. A new line can be added with the "
+"remaining quantity from another container."
+msgstr ""
+"كل بند من حاوية واحدة. يمكن إضافة بند جديد بالكمية الباقية من حاوية أخرى."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Each sorted product can appear only once."
+msgstr "لا يتكرر المنتج المفروز في أكثر من بند."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_transfer.py:0
+msgid "Enter a quantity for %s."
+msgstr "أدخل كمية المنتج %s."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Enter a quantity for every sorted product."
+msgstr "أدخل كمية لكل منتج مفروز."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Enter the BL number..."
+msgstr "اكتب رقم البوليصة..."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container_charge.py:0
+msgid "Enter the amount first."
+msgstr "أدخل المبلغ أولاً."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Enter the declaration number..."
+msgstr "اكتب رقم البيان..."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Enter the invoice number..."
+msgstr "اكتب رقم الفاتورة..."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Enter the number of units first."
+msgstr "أدخل العدد أولًا."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__date_start
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__date_start
+msgid "Entered On"
+msgstr "تاريخ الدخول"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Execute Sorting"
+msgstr "تنفيذ الفرز"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__expected
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_air__expected
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__expected
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Expected"
+msgstr "متوقعة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__eta
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+msgid "Expected Arrival"
+msgstr "الوصول المتوقع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__eta
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__eta
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__eta
+msgid "Expected Arrival (ETA)"
+msgstr "الوصول المتوقع (ETA)"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+msgid "Expected Arrival Month"
+msgstr "شهر الوصول المتوقع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_expense_container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_expense_container_id
+msgid "Expense Container"
+msgstr "الحاوية / الإرسالية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__expense_count
+msgid "Expense Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_landed_cost_lines__aqua_expense_line_id
+msgid "Expense Line"
+msgstr "بند المصروف"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_expense_label
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_expense_label
+msgid "Expense Statement"
+msgstr "البيان"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__expense_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__expenses
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Expenses"
+msgstr "المصاريف"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+msgid "Expenses: %s"
+msgstr "المصاريف: %s"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Field"
+msgstr "الحقل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_follower_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_follower_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_follower_ids
+msgid "Followers"
+msgstr "المتابعين"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_partner_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_partner_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعين (الشركاء)"
+
+#. module: aqua_logistics
+#: model:product.template,name:aqua_logistics.expense_freight_product_template
+msgid "Freight"
+msgstr "أجور شحن"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__charges_freight
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__kind__freight
+msgid "Freight Charges"
+msgstr "رسوم الشحن"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__freight_locked
+msgid "Freight Locked"
+msgstr ""
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "From the Shipment Order"
+msgstr "من أمر الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_stage_report__trip_days
+msgid "From the creation of the shipment order until the arrival."
+msgstr "من إنشاء أمر الشحنة حتى الوصول."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Generate Containers"
+msgstr "توليد الحاويات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Generate Trucks"
+msgstr "توليد الشاحنات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Generate Waybills"
+msgstr "توليد البوالص"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Generate the units of the shipment before confirming it."
+msgstr "ولّد الحاويات أو الشاحنات أو البوالص قبل تأكيد الشحنة."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_container_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_container_id
+msgid "Goods Container"
+msgstr "حاوية البضاعة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stock_state__received
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__state__received
+msgid "Goods Received"
+msgstr "مستلمة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_expense_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_list
+msgid "Grand Total"
+msgstr "الإجمالي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__delivered
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_air__delivered
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__delivered
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Handed Over"
+msgstr "تم الاستلام"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__has_message
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__has_message
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__has_missing_quantity
+msgid "Has Missing Quantity"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__has_receipt
+msgid "Has Receipt"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_unbuild__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_product_category__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_product_product__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_product_template__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order_line__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_res_company__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_res_partner__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_landed_cost__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_landed_cost_lines__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_lot__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move_line__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_rule__id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_exception_icon
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_exception_icon
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__activity_exception_icon
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__activity_exception_icon
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "الأيقونة للإشارة إلى النشاط المستثنى."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__message_needaction
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__message_needaction
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة عليك رؤيتها."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__message_has_error
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__message_has_sms_error
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__message_has_error
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__message_has_sms_error
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__message_has_error
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__account_move__aqua_purchase_type__import
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__purchase_order__aqua_purchase_type__import
+msgid "Import Purchases"
+msgstr "مشتريات خارجية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__in_transit
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_sea__in_transit
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__in_transit
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "In Transit"
+msgstr "قيد النقل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__state__incoming
+msgid "Incoming"
+msgstr "واردة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__charges_transport
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__kind__transport
+msgid "Inland Transport Charges"
+msgstr "رسوم النقل البري"
+
+#. module: aqua_logistics
+#: model:ir.actions.report,name:aqua_logistics.action_report_transfer
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+msgid "Internal Transfer"
+msgstr "التحويل الداخلي"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_transfer
+#: model:ir.ui.menu,name:aqua_logistics.menu_transfer
+msgid "Internal Transfers"
+msgstr "التحويلات الداخلية"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/product.py:0
+msgid ""
+"Inventory is tracked for %s and it already has stock moves. The product "
+"bought on a shipment must be a consumable without inventory tracking: use "
+"another product."
+msgstr ""
+"المنتج «%s» عليه تتبع مخزون وله حركات مخزنية. منتج الشحنة لازم يكون "
+"استهلاكيًا بدون تتبع مخزون: استخدم منتجًا آخر."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__invoice_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__invoice_date
+msgid "Invoice Date"
+msgstr "تاريخ الفاتورة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__invoice_ref
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__invoice_ref
+msgid "Invoice Number"
+msgstr "رقم الفاتورة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__is_arrived
+msgid "Is Arrived"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__is_closed
+msgid "Is Closed"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__is_tracked
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__is_confirmed
+msgid "Is Confirmed"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__is_first
+msgid "Is First"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_is_follower
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_is_follower
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__is_late
+msgid "Is Late"
+msgstr "متأخر"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__is_received
+msgid "Is Received"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__is_sold_out
+msgid "Is Sold Out"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__is_total
+msgid "Is Total"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__kind
+msgid "Kind"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__label
+msgid "Label"
+msgstr "بطاقة عنوان"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_party_report__transport_type__land
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__transport_type__land
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_log__transport_type__land
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__transport_type__land
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__purchase_order__aqua_transport_type__land
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stage_report_search
+msgid "Land"
+msgstr "بري"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_border
+msgid "Land Border"
+msgstr "المنفذ البري"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_landed_cost_ids
+#: model:ir.ui.menu,name:aqua_logistics.menu_landed_costs
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Landed Costs"
+msgstr "التكاليف الإضافية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_res_partner__aqua_last_consignment
+#: model:ir.model.fields,field_description:aqua_logistics.field_res_users__aqua_last_consignment
+msgid "Last Consignment Number"
+msgstr "آخر رقم إرسالية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__write_uid
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__write_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__date_end
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__date_end
+msgid "Left On"
+msgstr "تاريخ الخروج"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__left_border
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_land__left_border
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__left_border
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Left the Border"
+msgstr "خرجت من المنفذ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__line_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__line_no
+msgid "Line"
+msgstr "البند"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Line Quantity"
+msgstr "الكمية في البند"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_notice__kind__sale_missing
+msgid "Line Without Container"
+msgstr "بند بدون حاوية"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stock_landed_cost_form_aqua
+msgid "Load Container Expenses"
+msgstr "تحميل مصاريف الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__loading_date
+msgid "Loading Date"
+msgstr "تاريخ التحميل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__account_move__aqua_purchase_type__local
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__purchase_order__aqua_purchase_type__local
+msgid "Local Purchases"
+msgstr "مشتريات محلية"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_stock_lot
+msgid "Lot/Serial"
+msgstr "رقم الدفعة/الرقم التسلسلي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__lot_ids
+msgid "Lots"
+msgstr "الدفعات"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Matched"
+msgstr "مطابق"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__activity_type_icon
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__activity_type_icon
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__message
+msgid "Message"
+msgstr "الرسالة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_has_error
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_has_error
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسائل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_ids
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Missing"
+msgstr "الناقص"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_notice__kind__missing
+msgid "Missing Data"
+msgstr "بيانات ناقصة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__missing_fields
+msgid "Missing Fields"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__missing_note
+msgid "Missing Note"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__my_activity_date_deadline
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__my_activity_date_deadline
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطاتي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__amount_net
+msgid "Net Amount"
+msgstr "صافي المبلغ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__new
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_air__new
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_land__new
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_sea__new
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__new
+msgid "New"
+msgstr "جديد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__next_action
+msgid "Next Action"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_date_deadline
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_date_deadline
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_summary
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_summary
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_type_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_type_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__next_step
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__next_step
+msgid "Next Step"
+msgstr "الخطوة التالية"
+
+#. module: aqua_logistics
+#: model:res.groups.privilege,placeholder:aqua_logistics.res_groups_privilege_logistics
+msgid "No"
+msgstr "لا"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__bill_state__no_bill
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__bill_status__no_bill
+msgid "No Bill"
+msgstr "بدون فاتورة"
+
+#. module: aqua_logistics
+#: model_terms:ir.actions.act_window,help:aqua_logistics.action_shipment
+msgid "No shipment orders yet"
+msgstr "لا توجد أوامر شحنات"
+
+#. module: aqua_logistics
+#. odoo-javascript
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: code:addons/aqua_logistics/static/src/arrivals_dashboard.xml:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__not_arrived
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__arrival_state__not_arrived
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__arrival_state__none
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+msgid "Not Arrived"
+msgstr "لم تصل"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+msgid "Not Closed"
+msgstr "غير مغلقة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__due_state__waiting
+msgid "Not Due Yet"
+msgstr "لم يحن الموعد"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Not Matched"
+msgstr "غير مطابق"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__bill_state__not_paid
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__payment_state__not_paid
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__bill_status__not_paid
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__payment_state__not_paid
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+msgid "Not Paid"
+msgstr "غير مسدد"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+msgid "Not available in any container"
+msgstr "غير متاح في أي حاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__note
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__note
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Notes"
+msgstr "الملاحظات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Notes..."
+msgstr "ملاحظات..."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+msgid "Nothing is left to sort in this container."
+msgstr "لا توجد كمية متبقية للفرز في هذه الحاوية."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Nothing is left to sort in this shipment."
+msgstr "لا توجد كمية متبقية للفرز في هذه الشحنة."
+
+#. module: aqua_logistics
+#: model_terms:ir.actions.act_window,help:aqua_logistics.action_container
+msgid "Nothing to follow yet"
+msgstr "لا توجد شحنات للمتابعة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__notice_id
+msgid "Notice"
+msgstr ""
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/wizard/aqua_notice.py:0
+msgid "Notice: this customs declaration number is already registered"
+msgstr "تنبيه: رقم البيان الجمركي مسجل من قبل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__number
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__number
+msgid "Number"
+msgstr "عدد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_needaction_counter
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_needaction_counter
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Number of Containers"
+msgstr "عدد الحاويات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__total
+msgid "Number of Shipments"
+msgstr "عدد الشحنات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Number of Trucks"
+msgstr "عدد الشاحنات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__unit_count
+msgid "Number of Units"
+msgstr "العدد"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Number of Waybills"
+msgstr "عدد البوالص"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_has_error_counter
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_has_error_counter
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__message_needaction_counter
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__message_needaction_counter
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__message_has_error_counter
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__message_has_error_counter
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__account_move__aqua_payment_kind__credit
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__sale_order__aqua_payment_kind__credit
+msgid "On Credit"
+msgstr "آجل"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_transfer.py:0
+msgid ""
+"Only %(available)s of %(product)s is available in %(container)s at "
+"%(location)s."
+msgstr ""
+"المتاح من %(product)s في %(container)s بموقع %(location)s هو %(available)s "
+"فقط."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Only %(available)s of %(product)s is left to sort in %(container)s."
+msgstr "المتبقي للفرز من %(product)s في %(container)s هو %(available)s فقط."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/stock_landed_cost.py:0
+msgid "Only a draft landed cost can load expenses."
+msgstr "تحميل المصاريف متاح في المسودة فقط."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Only an executed sorting can be reversed."
+msgstr "العكس متاح لأمر فرز منفذ فقط."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Only draft shipment orders can be deleted."
+msgstr "لا يمكن حذف إلا أوامر الشحنات المسودة."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Open Previous Record"
+msgstr "فتح السجل السابق"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Open the Bill"
+msgstr "فتح الفاتورة"
+
+#. module: aqua_logistics
+#: model:ir.ui.menu,name:aqua_logistics.menu_operations
+msgid "Operations"
+msgstr "العمليات"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Ordered Quantity"
+msgstr "كمية أمر الشراء"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__origin_country_id
+msgid "Origin"
+msgstr "المنشأ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__origin_note
+msgid "Origin Note"
+msgstr ""
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Over %s"
+msgstr "زائد %s"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__due_state__late
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_search
+msgid "Overdue"
+msgstr "تجاوزت الموعد المتوقع"
+
+#. module: aqua_logistics
+#. odoo-javascript
+#: code:addons/aqua_logistics/static/src/arrivals_dashboard.xml:0
+msgid "Overdue and Not Arrived"
+msgstr "تجاوزت الموعد ولم تصل"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_transfer_form
+msgid "PDF"
+msgstr "PDF"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__bill_state__paid
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__payment_state__paid
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__bill_status__paid
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__payment_state__paid
+msgid "Paid"
+msgstr "مسدد"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Paid %(count)s of %(total)s"
+msgstr "مسدد %(count)s من %(total)s"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__paid_count
+msgid "Paid Units"
+msgstr "مسدد منها"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__pallets
+msgid "Pallets"
+msgstr "الطبالي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__arrival_state__partial
+msgid "Partially Arrived"
+msgstr "وصل جزء منها"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__bill_state__partial
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__payment_state__partial
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__bill_status__partial
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__payment_state__partial
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+msgid "Partially Paid"
+msgstr "سداد جزئي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__late
+msgid "Past Due"
+msgstr "تجاوزت الموعد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__payment_state
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_list
+msgid "Payment"
+msgstr "السداد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_payment_kind
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_payment_kind
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order__aqua_payment_kind
+msgid "Payment Kind"
+msgstr "نوع الدفع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__bill_state
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__bill_state
+msgid "Payment Status"
+msgstr "حالة السداد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stock_state__pending
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__picking_count
+msgid "Picking Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__place
+msgid "Place"
+msgstr "المكان"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container_charge__bill_state__posted
+msgid "Posted"
+msgstr "مُرحّل"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Prepare Sorting"
+msgstr "تحضير الفرز"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_list
+msgid "Price"
+msgstr "السعر"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model:ir.model,name:aqua_logistics.model_product_template
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__product_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__product_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__product_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_report_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_order_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_search
+msgid "Product"
+msgstr "المنتج"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/product.py:0
+msgid ""
+"Product %s already has stock without a consignment number. Empty its stock, "
+"or use another product, before adding it to a shipment."
+msgstr ""
+"المنتج %s له مخزون بدون رقم إرسالية. فرّغ مخزونه أو استخدم منتجًا آخر قبل "
+"إضافته إلى شحنة."
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_product_category
+msgid "Product Category"
+msgstr "فئة المنتج"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "تحركات المنتج (بنود حركة المخزون)"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Product Sorting"
+msgstr "الفرز"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Product Sorting Order"
+msgstr "أمر فرز المنتجات"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_product_product
+msgid "Product Variant"
+msgstr "متغير المنتج"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__product_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move__aqua_sorting_product_id
+msgid "Product to Sort"
+msgstr "المنتج المراد فرزه"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__line_ids
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Products"
+msgstr "المنتجات"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Products cannot be removed after the shipment is confirmed."
+msgstr "لا يمكن حذف المنتجات بعد تأكيد الشحنة."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_auto_container_id
+msgid "Proposed Container"
+msgstr "الحاوية المقترحة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_auto_product_id
+msgid "Proposed Product"
+msgstr "المنتج المقترح"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__purchase_line_id
+msgid "Purchase Line"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_purchase_order
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__purchase_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__purchase_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_purchase_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+msgid "Purchase Order"
+msgstr "أمر الشراء"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr "بند أمر الشراء"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__match_html
+msgid "Purchase Order Match"
+msgstr "مطابقة أمر الشراء"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_purchase_type
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_purchase_type
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order__aqua_purchase_type
+msgid "Purchase Type"
+msgstr "نوع المشتريات"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/purchase_order.py:0
+msgid "Purchase order %s has a confirmed shipment and cannot be cancelled."
+msgstr "أمر الشراء %s له شحنة مؤكدة ولا يمكن إلغاؤه."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Quantities cannot change after the shipment is confirmed."
+msgstr "لا يمكن تغيير الكميات بعد تأكيد الشحنة."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__quantity
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__quantity
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__quantity
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__quantity
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list_air
+msgid "Quantity"
+msgstr "الكمية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_notice__kind__mismatch
+msgid "Quantity Mismatch"
+msgstr "عدم تطابق الكميات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_notice__kind__sale_short
+msgid "Quantity Not Available"
+msgstr "الكمية غير متاحة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_notice__kind__sale_none
+msgid "Quantity Not Available Anywhere"
+msgstr "الكمية غير متاحة في أي حاوية"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list
+msgid "Quantity in Container"
+msgstr "الكمية في الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__aqua_remaining_qty
+msgid "Quantity in Stock"
+msgstr "الكمية في المخزون"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list_land
+msgid "Quantity in Truck"
+msgstr "الكمية في الشاحنة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__to_sort_qty
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__product_qty
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move__aqua_to_sort_qty
+msgid "Quantity to Sort"
+msgstr "الكمية المراد فرزها"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__state__confirmed
+msgid "Ready for Sorting"
+msgstr "جاهز للفرز"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__aqua_sorting_state__ready
+msgid "Ready to Sort"
+msgstr "جاهز للفرز"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__receipt_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__receipt_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Receipt"
+msgstr "الاستلام"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__receipt_count
+msgid "Receipt Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__arrival_state__received
+msgid "Receipt Done"
+msgstr "تم الاستلام"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__receipt_ids
+msgid "Receipts"
+msgstr "الاستلامات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__received_qty
+msgid "Received"
+msgstr "المستلم"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__received_qty
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__received_qty
+msgid "Received Quantity"
+msgstr "الكمية المستلمة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__transport_method__reefer
+msgid "Reefer"
+msgstr "براد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__aqua_left_qty
+msgid "Remaining"
+msgstr "المتبقي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__remaining_qty
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__remaining_qty
+msgid "Remaining Quantity"
+msgstr "الكمية المتبقية"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Remaining to Distribute"
+msgstr "الباقي للتوزيع"
+
+#. module: aqua_logistics
+#: model:ir.ui.menu,name:aqua_logistics.menu_reports
+msgid "Reporting"
+msgstr "التقارير"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+msgid "Required"
+msgstr "المطلوب"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Required before confirming: %s"
+msgstr "مطلوب قبل التأكيد: %s"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__activity_user_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__activity_user_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__result
+msgid "Result"
+msgstr ""
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Reverse Sorting"
+msgstr "عكس الفرز"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Reversed"
+msgstr "معكوس"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__message_has_sms_error
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__message_has_sms_error
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية القصيرة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage__sailing
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stage_sea__sailing
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__stage__sailing
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Sailing"
+msgstr "قيد الإبحار"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__sale_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__sale_count
+msgid "Sale Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__sale_line_id
+msgid "Sale Line"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__sale_order_id
+msgid "Sale Order"
+msgstr "أمر البيع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__sale_line_ids
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Sales Details"
+msgstr "تفاصيل المبيعات"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_sale_order
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Sales Order"
+msgstr "أمر البيع"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "بند أمر المبيعات"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Sales Orders"
+msgstr "أوامر المبيعات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Sales Statement"
+msgstr "كشف المبيعات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Save and Confirm the Shipment"
+msgstr "حفظ وتأكيد الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.ui.menu,name:aqua_logistics.menu_scrap
+msgid "Scrap"
+msgstr "أوامر صرف التوالف"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_party_report__transport_type__sea
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__transport_type__sea
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_log__transport_type__sea
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_stage_report__transport_type__sea
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__purchase_order__aqua_transport_type__sea
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stage_report_search
+msgid "Sea"
+msgstr "بحري"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__price_unit
+msgid "Selling Price"
+msgstr "سعر البيع"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_transfer_form
+msgid "Send"
+msgstr "إرسال"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_transfer__state__sent
+msgid "Sent"
+msgstr "إرسال"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_border__sequence
+msgid "Sequence"
+msgstr "تسلسل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_account_bank_statement_line__aqua_container_id
+#: model:ir.model.fields,help:aqua_logistics.field_account_move__aqua_container_id
+msgid "Set on the vendor bill of the goods of one container."
+msgstr "تُحدد في فاتورة المورد الخاصة ببضاعة الحاوية."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_shipment_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_shipment_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__shipment_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_shipment_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__aqua_shipment_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.purchase_order_form_aqua
+msgid "Shipment"
+msgstr "الشحنة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list_air
+msgid "Shipment Code"
+msgstr "كود الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__shipment_line_id
+msgid "Shipment Line"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_notice
+msgid "Shipment Notice"
+msgstr "تنبيه الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_notice_line
+msgid "Shipment Notice Line"
+msgstr "بند تنبيه الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__name
+msgid "Shipment Number"
+msgstr "رقم الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_shipment
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__shipment_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__shipment_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__shipment_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__shipment_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_shipment_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_report_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_mrp_production_filter_aqua
+msgid "Shipment Order"
+msgstr "أمر الشحنة"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/purchase_order.py:0
+#: model:ir.actions.act_window,name:aqua_logistics.action_shipment
+#: model:ir.ui.menu,name:aqua_logistics.menu_shipments
+msgid "Shipment Orders"
+msgstr "أوامر الشحنات"
+
+#. module: aqua_logistics
+#: model:product.category,name:aqua_logistics.product_category_shipment
+msgid "Shipment Products"
+msgstr "منتجات الشحنات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__shipment_state
+msgid "Shipment Status"
+msgstr "حالة الشحنة"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: code:addons/aqua_logistics/models/aqua_transfer.py:0
+#: code:addons/aqua_logistics/models/sale_order.py:0
+#: model:ir.actions.act_window,name:aqua_logistics.action_container
+#: model:ir.ui.menu,name:aqua_logistics.menu_tracking
+msgid "Shipment Tracking"
+msgstr "تتبع الشحنات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Shipment Tracking Report"
+msgstr "تقرير تتبع الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_report_trace
+#: model:ir.ui.menu,name:aqua_logistics.menu_report_trace
+msgid "Shipment Tracking Summary"
+msgstr "ملخص تتبع الشحنة"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_shipment_line
+msgid "Shipment Unit Product"
+msgstr "منتج في الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order__aqua_shipment_ids
+#: model:ir.ui.menu,name:aqua_logistics.menu_root
+#: model:res.groups.privilege,name:aqua_logistics.res_groups_privilege_logistics
+msgid "Shipments"
+msgstr "الشحنات"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_report_parties
+#: model:ir.model,name:aqua_logistics.model_aqua_party_report
+#: model:ir.ui.menu,name:aqua_logistics.menu_report_parties
+msgid "Shipments by Party"
+msgstr "ملخص الشحنات حسب الجهة"
+
+#. module: aqua_logistics
+#: model:ir.module.module,summary:base.module_aqua_logistics
+msgid ""
+"Shipments by sea, land and air: tracking, receipt, sorting, landed costs and"
+" sales per container"
+msgstr ""
+"الشحن البحري والبري والجوي: التتبع والاستلام والفرز والتكاليف الإضافية "
+"والبيع لكل حاوية"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_move_form_aqua
+msgid "Shipping Information"
+msgstr "معلومات الشحن"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__shipping_line_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice__shipping_line_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__shipping_line_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__shipping_line_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_search
+msgid "Shipping Line"
+msgstr "شركة الشحن"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__carrier_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+msgid "Shipping Line or Airline"
+msgstr "شركة الشحن أو الطيران"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Short %s"
+msgstr "ناقص %s"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stock_state__sold
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__state__sold
+msgid "Sold"
+msgstr "مباعة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__sold_qty
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__sold_qty
+msgid "Sold Quantity"
+msgstr "الكمية المباعة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__aqua_sold_qty
+msgid "Sold Share"
+msgstr "المباع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__aqua_sorting_state__done
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__state__done
+msgid "Sorted"
+msgstr "مفروز"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Sorted Product"
+msgstr "المنتج المفروز"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__sorted_move_ids
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Sorted Products"
+msgstr "المنتجات المفروزة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Sorted Products / Grades"
+msgstr "المنتجات المفروزة / الدرجات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__sorted_qty
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__sorted_qty
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move__aqua_sorted_qty
+msgid "Sorted Quantity"
+msgstr "الكمية المفرزة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment__next_step__sorting
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_shipment_line__next_step__sorting
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list_sort
+msgid "Sorting"
+msgstr "الفرز"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__sorting_count
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__sorting_count
+msgid "Sorting Count"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_move__aqua_sorting_date
+msgid "Sorting Date"
+msgstr "تاريخ الفرز"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Sorting History"
+msgstr "سجل الفرز"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__state__progress
+msgid "Sorting In Progress"
+msgstr "الفرز قيد التنفيذ"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__bom_id
+msgid "Sorting List"
+msgstr "قائمة مواد الفرز"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid "Sorting Operations"
+msgstr "عمليات الفرز"
+
+#. module: aqua_logistics
+#: model:ir.actions.report,name:aqua_logistics.action_report_sorting
+#: model:ir.model,name:aqua_logistics.model_mrp_production
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Sorting Order"
+msgstr "أمر الفرز"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__sorting_ids
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__stock_landed_cost__target_model__manufacturing
+#: model:ir.ui.menu,name:aqua_logistics.menu_sorting
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.purchase_order_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stock_landed_cost_form_aqua
+msgid "Sorting Orders"
+msgstr "أوامر الفرز"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__empty_sorting_ids
+msgid "Sorting Orders Without Products"
+msgstr "أوامر فرز بدون منتجات"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__qty_producing
+msgid "Sorting Quantity"
+msgstr "كمية الفرز"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__name
+msgid "Sorting Reference"
+msgstr "مرجع الفرز"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__state
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Sorting Status"
+msgstr "حالة الفرز"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Sorting reversed: the products are back in the container as received."
+msgstr "تم عكس الفرز وعادت المنتجات إلى الحاوية كما استُلمت."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__location_id
+msgid "Source Location"
+msgstr "موقع المصدر"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__stage
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__stage
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__stage
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__stage
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stage_report_search
+msgid "Stage"
+msgstr "المرحلة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__stage_air
+msgid "Stage Air"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_stage_report
+msgid "Stage Duration"
+msgstr "مدة المرحلة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__log_ids
+msgid "Stage History"
+msgstr "سجل المراحل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__stage_land
+msgid "Stage Land"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__stage_sea
+msgid "Stage Sea"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__due_state
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__state
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__state
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__activity_state
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__activity_state
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الأنشطة المعتمدة على الحالة\n"
+"المتأخرة: تاريخ الاستحقاق مر\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"المخطط: الأنشطة المستقبلية."
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_stock_landed_cost
+msgid "Stock Landed Cost"
+msgstr "التكاليف الإضافية للمخزون"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_stock_landed_cost_lines
+msgid "Stock Landed Cost Line"
+msgstr "بند إجمالي تكاليف المخزون"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__location_id
+msgid "Stock Location"
+msgstr "موقع المخزون"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_stock_move
+msgid "Stock Move"
+msgstr "حركة المخزون"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_stock_rule
+msgid "Stock Rule"
+msgstr "قاعدة المخزون"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__partner_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_charge__partner_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__partner_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__partner_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__partner_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__partner_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__partner_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_mrp_production__aqua_partner_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__aqua_supplier_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_report_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stage_report_search
+msgid "Supplier"
+msgstr "المورد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__payment_state
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__payment_label
+msgid "Supplier Payment Status"
+msgstr "حالة السداد للمورد"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_report_settlement
+#: model:ir.ui.menu,name:aqua_logistics.menu_report_settlement
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Supplier Settlement"
+msgstr "كشف تصفية مورد"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Supplier Settlement: %s"
+msgstr "كشف تصفية مورد: %s"
+
+#. module: aqua_logistics
+#: model:ir.actions.act_window,name:aqua_logistics.action_suppliers
+#: model:ir.ui.menu,name:aqua_logistics.menu_suppliers
+msgid "Suppliers"
+msgstr "الموردون"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__payment_state
+msgid "Taken from the vendor bill of the goods only, not from the expenses."
+msgstr "تُحسب من فاتورة المورد وحدها دون فواتير المصاريف."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid ""
+"The amount is locked after the confirmation and enters the cost of the "
+"sorted products. Confirm the bill?"
+msgstr ""
+"بعد التأكيد يُقفل المبلغ ويدخل في تكلفة المنتجات المفروزة. هل تريد تأكيد "
+"الفاتورة؟"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container_charge.py:0
+msgid ""
+"The bill of these charges has several lines. Change the amount in the bill "
+"itself."
+msgstr "فاتورة هذه الرسوم بها أكثر من بند. عدّل المبلغ من الفاتورة نفسها."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+#: code:addons/aqua_logistics/models/aqua_container_charge.py:0
+msgid ""
+"The bill of these charges is confirmed. Reset it to draft first to change "
+"them."
+msgstr "فاتورة هذه الرسوم مؤكدة. أعدها إلى مسودة أولاً لتعديلها."
+
+#. module: aqua_logistics
+#: model:ir.model.constraint,message:aqua_logistics.constraint_aqua_container_charge_amount_positive
+msgid "The charges cannot be negative."
+msgstr "لا يمكن أن تكون الرسوم بالسالب."
+
+#. module: aqua_logistics
+#: model:ir.model.constraint,message:aqua_logistics.constraint_aqua_container_consignment_unique
+msgid "The consignment number must be unique."
+msgstr "رقم الإرسالية يجب ألا يتكرر."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+msgid "The container cannot change after the sales order is confirmed."
+msgstr "لا يمكن تغيير الحاوية بعد تأكيد أمر البيع."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/wizard/aqua_notice.py:0
+msgid ""
+"The containers in this warehouse do not hold the required quantity. Reduce "
+"it to confirm."
+msgstr ""
+"الكمية المطلوبة غير متاحة في حاويات هذا المستودع. خفّض الكمية للتأكيد."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid ""
+"The full quantity of %(product)s is no longer available in %(container)s."
+msgstr "الكمية الكاملة من %(product)s لم تعد متاحة في %(container)s."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "The purchase order has no products to ship."
+msgstr "أمر الشراء لا يحتوي على منتجات للشحن."
+
+#. module: aqua_logistics
+#: model:ir.model.constraint,message:aqua_logistics.constraint_aqua_shipment_line_quantity_positive
+msgid "The quantity cannot be negative."
+msgstr "لا يمكن أن تكون الكمية سالبة."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+msgid "The quantity is more than what is available in the container"
+msgstr "الكمية أكبر من المتاح في الحاوية"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+msgid "The receipt is created after the arrival at the warehouse."
+msgstr "يُنشأ الاستلام بعد الوصول للمستودع."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+msgid "The rest of the quantity is not available in any other container."
+msgstr "الكمية الباقية غير متاحة في أي حاوية أخرى."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/sale_order.py:0
+msgid "The sales order cannot be confirmed"
+msgstr "لا يمكن تأكيد أمر البيع"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "The shipment cannot be confirmed"
+msgstr "لا يمكن تأكيد الشحنة"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid ""
+"The shipment order was created from purchase order %(order)s on %(date)s."
+msgstr "أُنشئ أمر الشحنة من أمر الشراء %(order)s بتاريخ %(date)s."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+msgid ""
+"The sorted products will be taken out of stock and the container returned as"
+" it was received. Continue?"
+msgstr ""
+"ستخرج المنتجات المفروزة من المخزون وتعود الحاوية كما استُلمت. هل تريد "
+"المتابعة؟"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid ""
+"The sorted quantities total %(total)s, but the quantity to sort is "
+"%(quantity)s."
+msgstr "مجموع الكميات المفروزة %(total)s، والكمية المراد فرزها %(quantity)s."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_transfer.py:0
+msgid "The source and destination locations must differ."
+msgstr "موقع المصدر يجب أن يختلف عن موقع الوجهة."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/wizard/aqua_notice.py:0
+msgid "The total of the units does not equal the purchase order quantity."
+msgstr "مجموع الكميات لا يساوي كمية أمر الشراء."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+msgid "The units of a confirmed shipment cannot be deleted."
+msgstr "لا يمكن حذف حاويات شحنة مؤكدة."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+#: code:addons/aqua_logistics/models/purchase_order.py:0
+msgid ""
+"The vendor bill is created after the receipt, with the received quantity."
+msgstr "تُنشأ فاتورة المورد بعد الاستلام وبالكمية المستلمة."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/account_move.py:0
+msgid ""
+"These charges are already in the cost of the sorted products, so the bill "
+"cannot change."
+msgstr ""
+"هذه الرسوم محمّلة على تكلفة المنتجات المفروزة، لذلك لا يمكن تعديل الفاتورة."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "These containers kept their own company or broker: %s"
+msgstr "هذه الحاويات احتفظت بشركة الشحن أو المخلص الخاص بها: %s"
+
+#. module: aqua_logistics
+#: model:ir.model.constraint,message:aqua_logistics.constraint_aqua_border_name_unique
+msgid "This border already exists."
+msgstr "هذا المنفذ موجود من قبل."
+
+#. module: aqua_logistics
+#: model:ir.model.constraint,message:aqua_logistics.constraint_aqua_shipment_purchase_unique
+msgid "This purchase order already has a shipment order."
+msgstr "أمر الشراء له أمر شحنة من قبل."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "This shipment is already confirmed."
+msgstr "هذه الشحنة مؤكدة من قبل."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "This sorting has validated landed costs and cannot be reversed."
+msgstr "أمر الفرز عليه تكاليف إضافية مُرحّلة ولا يمكن عكسه."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_order_form_aqua
+msgid ""
+"This warehouse has no sorted products to sell. Choose another warehouse."
+msgstr "لا توجد بضاعة مفروزة متاحة للبيع في هذا المستودع. اختر مستودعًا آخر."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__picking_type_id
+msgid "This will determine operation type of incoming shipment"
+msgstr ""
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "To"
+msgstr "إلى"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__mrp_production__state__to_close
+msgid "To Close"
+msgstr "للإقفال"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__aqua_to_cogs
+msgid "To Cost of Sales"
+msgstr "إلى تكلفة المبيعات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "To Produce"
+msgstr "للإنتاج"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__aqua_to_stock
+msgid "To Stock"
+msgstr "إلى المخزون"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.mrp_production_form_view_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_expense_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_party_report_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_charges_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_sales_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_settlement_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_report_trace_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_transfer_form
+msgid "Total"
+msgstr "المجموع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container_report__amount_sold
+msgid "Total Amount"
+msgstr "المبلغ الإجمالي"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__charges
+msgid "Total Charges"
+msgstr "إجمالي الرسوم"
+
+#. module: aqua_logistics
+#. odoo-javascript
+#: code:addons/aqua_logistics/static/src/arrivals_dashboard.xml:0
+msgid "Tracked Shipments"
+msgstr "إجمالي الشحنات المتتبعة"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_aqua_stage_log
+msgid "Tracking Stage Duration"
+msgstr "مدة مرحلة التتبع"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_stock_picking
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__picking_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__transfer_id
+msgid "Transfer"
+msgstr "التحويل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__date
+msgid "Transfer Date"
+msgstr "تاريخ التحويل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer__line_ids
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_transfer_form
+msgid "Transfer Lines"
+msgstr "بنود التحويل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__transport_partner_id
+msgid "Transport Company"
+msgstr "شركة النقل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__transport_locked
+msgid "Transport Locked"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__transport_method
+msgid "Transport Method"
+msgstr "طريقة النقل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__transport_type
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_party_report__transport_type
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__transport_type
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_log__transport_type
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_stage_report__transport_type
+#: model:ir.model.fields,field_description:aqua_logistics.field_purchase_order__aqua_transport_type
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_picking__aqua_transport_type
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_search
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_stage_report_search
+msgid "Transport Type"
+msgstr "نوع الشحن"
+
+#. module: aqua_logistics
+#: model:product.template,name:aqua_logistics.expense_transport_product_template
+msgid "Transport to Warehouse"
+msgstr "نقل إلى المستودع"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Truck %s"
+msgstr "الشاحنة %s"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list_land
+msgid "Truck Code"
+msgstr "كود الشاحنة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Truck Follow-up"
+msgstr "متابعة الشاحنة"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_picking_form_aqua
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list_land
+msgid "Truck Number"
+msgstr "رقم الشاحنة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Trucks"
+msgstr "الشاحنات"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_list
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_list
+msgid "Type"
+msgstr "النوع"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__activity_exception_decoration
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__activity_exception_decoration
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_transfer__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط المستثنى في السجل."
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_mrp_unbuild
+msgid "Unbuild Order"
+msgstr "أمر التفكيك"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__unit_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__uom_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_sorting
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields.selection,name:aqua_logistics.selection__aqua_container__stock_state__closed
+msgid "Unit Closed"
+msgstr "مغلقة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__aqua_unit_after
+msgid "Unit Cost After"
+msgstr "تكلفة الوحدة بعد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_valuation_adjustment_lines__aqua_unit_before
+msgid "Unit Cost Before"
+msgstr "تكلفة الوحدة قبل"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__unit_no
+msgid "Unit Number"
+msgstr "رقم الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_sale_order_line__price_unit
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__stock_state
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__stock_state
+msgid "Unit Status"
+msgstr "حالة الحاوية"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_transfer_line__uom_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.report_transfer
+msgid "Unit of Measure"
+msgstr "وحدة القياس"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment__line_ids
+msgid "Units and Products"
+msgstr "الحاويات والمنتجات"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Units can only be generated on a draft shipment."
+msgstr "التوليد متاح في أمر الشحنة المسودة فقط."
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_expense_list
+msgid "Untaxed Total"
+msgstr "الإجمالي دون الضريبة"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "Use Reverse Sorting to undo the sorting of a container."
+msgstr "استخدم «عكس الفرز» للتراجع عن فرز حاوية."
+
+#. module: aqua_logistics
+#: model:res.groups,name:aqua_logistics.group_aqua_user
+msgid "User"
+msgstr "مستخدم"
+
+#. module: aqua_logistics
+#: model:ir.model,name:aqua_logistics.model_stock_valuation_adjustment_lines
+msgid "Valuation Adjustment Line"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__value
+msgid "Value"
+msgstr "القيمة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_expense_list
+msgid "Vendor"
+msgstr "المورد"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__bill_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_shipment_line__bill_id
+#: model:ir.model.fields,field_description:aqua_logistics.field_stock_landed_cost_lines__aqua_vendor_bill_id
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list
+msgid "Vendor Bill"
+msgstr "فاتورة المورد"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_container.py:0
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+#: code:addons/aqua_logistics/models/purchase_order.py:0
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__bill_ids
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Vendor Bills"
+msgstr "فواتير المورد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_res_partner__aqua_vendor_code
+#: model:ir.model.fields,field_description:aqua_logistics.field_res_users__aqua_vendor_code
+msgid "Vendor Code"
+msgstr "كود المورد"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_bank_statement_line__aqua_arrival_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_account_move__aqua_arrival_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__arrival_date
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_notice_line__arrival_date
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Warehouse Arrival"
+msgstr "الوصول للمستودع"
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/aqua_shipment.py:0
+msgid "Waybill %s"
+msgstr "البوليصة %s"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_form
+msgid "Waybill Follow-up"
+msgstr "متابعة البوليصة"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_form
+msgid "Waybills"
+msgstr "البوالص"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_container_report_search
+msgid "With Remaining Quantity"
+msgstr "بها كمية متبقية"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+msgid "Write the Number Here"
+msgstr "اكتب الرقم هنا"
+
+#. module: aqua_logistics
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_aqua_notice_form
+#: model_terms:ir.ui.view,arch_db:aqua_logistics.view_shipment_line_list
+msgid "Write the number here..."
+msgstr "اكتب الرقم هنا..."
+
+#. module: aqua_logistics
+#: model:ir.model.fields,field_description:aqua_logistics.field_aqua_container__yard
+msgid "Yard"
+msgstr "الساحة"
+
+#. module: aqua_logistics
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_container__partner_id
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_notice_line__partner_id
+#: model:ir.model.fields,help:aqua_logistics.field_aqua_shipment__partner_id
+#: model:ir.model.fields,help:aqua_logistics.field_mrp_production__aqua_partner_id
+msgid "You can find a vendor by its Name, TIN, Email or Internal Reference."
+msgstr ""
+"يمكنك إيجاد المورَد عن طريق الاسم، أو الرقم التعريفي لدافع الضرائب TIN، أو "
+"البريد الإلكتروني، أو عن طريق مرجع داخلي."
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "move_id"
+msgstr ""
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "mrp.menu_mrp_manufacturing"
+msgstr ""
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "mrp.menu_mrp_production_action"
+msgstr ""
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "mrp.menu_mrp_reporting"
+msgstr ""
+
+#. module: aqua_logistics
+#. odoo-python
+#: code:addons/aqua_logistics/models/mrp_production.py:0
+msgid "mrp.mrp_production_action"
+msgstr ""
+
+#. module: aqua_logistics
+#: model:ir.actions.report,print_report_name:aqua_logistics.action_report_sorting
+#: model:ir.actions.report,print_report_name:aqua_logistics.action_report_transfer
+msgid "object.name.replace('/', '-')"
+msgstr ""

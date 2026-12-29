@@ -1,0 +1,388 @@
+--- a/aqua_logistics/__manifest__.py
++++ b/aqua_logistics/__manifest__.py
+@@ -1,6 +1,6 @@
+ {
+     'name': 'Aqua Logistics',
+-    'version': '20.0.1.1.6',
++    'version': '20.0.1.1.7',
+     'category': 'Supply Chain/Shipments',
+     'sequence': 12,
+     'summary': 'Shipments by sea, land and air: tracking, receipt, sorting, landed costs and sales per container',
+--- a/aqua_logistics/models/aqua_shipment.py
++++ b/aqua_logistics/models/aqua_shipment.py
+@@ -49,6 +49,7 @@
+     line_ids = fields.One2many('aqua.shipment.line', 'shipment_id', 'Units and Products')
+     match_html = fields.Html('Purchase Order Match', compute='_compute_match_html', sanitize=False)
+     origin_note = fields.Char(compute='_compute_origin_note')
++    missing_note = fields.Char(compute='_compute_missing_note')
+     note = fields.Html('Notes')
+ 
+     arrived_count = fields.Integer('Arrived Units', compute='_compute_counts', store=True)
+@@ -153,6 +154,23 @@
+                 "The shipment order was created from purchase order %(order)s on %(date)s.",
+                 order=shipment.purchase_id.name,
+                 date=format_date(self.env, shipment.create_date or fields.Date.today()))
++
++    @api.depends(
++        'state', 'transport_type', 'bl_number', 'shipping_line_id', 'eta', 'border_id', 'airline_id',
++        'line_ids.unit_no', 'line_ids.quantity', 'container_ids')
++    @api.depends_context('lang')
++    def _compute_missing_note(self):
++        for shipment in self:
++            labels = []
++            if shipment.state == 'draft' and shipment.container_ids:
++                names, units, goods = shipment._get_missing_data()
++                descriptions = shipment.fields_get(names, ['string'])
++                labels = [descriptions[name]['string'] for name in names]
++                if units:
++                    labels.append(shipment._get_unit_labels()[0])
++                if goods:
++                    labels.append(_("Quantity"))
++            shipment.missing_note = _("Required before confirming: %s", _(", ").join(labels)) if labels else False
+ 
+     @api.depends('line_ids.next_step')
+     def _compute_next_step(self):
+@@ -267,25 +285,30 @@
+     # ------------------------------------------------------------ confirm / close
+ 
+     def _get_missing_data(self):
++        """Return the empty fields of the shipment, the units without a number and those without a quantity."""
+         self.ensure_one()
+         required = {
+             'sea': ['bl_number', 'shipping_line_id', 'eta'],
+             'land': ['border_id'],
+             'air': ['airline_id', 'eta'],
+         }[self.transport_type]
+-        descriptions = self.fields_get(required, ['string'])
+-        missing = [(descriptions[name]['string'], _("Shipment Data")) for name in required if not self[name]]
+-        unit_label, place = {
++        names = [name for name in required if not self[name]]
++        units = goods = self.env['aqua.container']
++        # Read from the lines, where the user types them.
++        for container in self.container_ids._origin.sorted('number'):
++            lines = self.line_ids.filtered(lambda l: l.container_id._origin == container)
++            if not any(lines.mapped('unit_no') if lines else [container.unit_no]):
++                units |= container
++            if not any(lines.mapped('quantity')):
++                goods |= container
++        return names, units, goods
++
++    def _get_unit_labels(self):
++        return {
+             'sea': (_("Container Number"), _("Container %s")),
+             'land': (_("Truck Number"), _("Truck %s")),
+             'air': (_("Air Waybill (AWB)"), _("Waybill %s")),
+         }[self.transport_type]
+-        for container in self.container_ids.sorted('number'):
+-            if not container.unit_no:
+-                missing.append((unit_label, place % container.name))
+-            if not any(container.line_ids.mapped('quantity')):
+-                missing.append((_("Quantity"), place % container.name))
+-        return missing
+ 
+     def action_confirm(self):
+         self.ensure_one()
+@@ -294,10 +317,19 @@
+         if not self.container_ids:
+             raise UserError(_("Generate the units of the shipment before confirming it."))
+         Notice = self.env['aqua.notice']
+-        missing = self._get_missing_data()
+-        if missing:
+-            return Notice._open('missing', _("The shipment cannot be confirmed"), [
+-                {'label': label, 'place': place} for label, place in missing], shipment_id=self.id)
++        names, units, goods = self._get_missing_data()
++        if names or units or goods:
++            # What is missing is typed in the dialog itself.
++            label, place = self._get_unit_labels()
++            rows = [{
++                'label': label, 'place': place % container.name, 'unit_id': container.id,
++            } for container in units] + [{
++                'label': _("Quantity"),
++                'place': f'{place % line.container_id.name} - {line.product_id.display_name}',
++                'shipment_line_id': line.id,
++            } for line in goods.line_ids]
++            return Notice._open(
++                'missing', _("Complete the Shipment Data"), rows, shipment_id=self.id, missing_fields=','.join(names))
+         rows = self._get_match_rows()
+         if any(not row['matched'] for row in rows):
+             return Notice._open('mismatch', _("The shipment cannot be confirmed"), [{
+@@ -478,25 +510,6 @@
+                     raise UserError(_("Quantities cannot change after the shipment is confirmed."))
+         return super().write(vals)
+ 
+-    def write(self, vals):
+-        names = [name for name in ('shipping_line_id', 'airline_id', 'broker_id') if name in vals]
+-        before = {shipment: {name: shipment[name] for name in names} for shipment in self}
+-        result = super().write(vals)
+-        for shipment in self if names else []:
+-            kept = self.env['aqua.container']
+-            for name in names:
+-                old, new = before[shipment][name], shipment[name]
+-                if old == new:
+-                    continue
+-                # A container changed by hand, or already billed by its party, keeps its own.
+-                follow = shipment.container_ids.filtered(lambda c: c[name] == old and not c._is_party_billed(name))
+-                follow.write({name: new.id})
+-                kept |= shipment.container_ids.filtered(lambda c: c[name] != new)
+-            if kept:
+-                shipment.message_post(body=_(
+-                    "These containers kept their own company or broker: %s", ', '.join(kept.mapped('name'))))
+-        return result
+-
+     @api.ondelete(at_uninstall=False)
+     def _unlink_only_draft(self):
+         if any(line.shipment_id.is_confirmed and line.quantity for line in self):
+--- /dev/null
++++ b/aqua_logistics/static/src/scss/shipment_form.scss
+@@ -0,0 +1,20 @@
++// Fields to fill on the shipment order show their box, even when they are empty.
++.o_aqua_shipment_form .o_inner_group .o_field_widget:not(.o_readonly_modifier) {
++    .o_input {
++        border: 1px solid $border-color;
++        border-radius: $border-radius-sm;
++        padding: 2px 6px;
++    }
++}
++
++// List cells have no input until they are clicked: draw the box of the number to type.
++.o_aqua_shipment_form td[name="unit_no"].fw-bold,
++.o_aqua_notice_form td.o_required_modifier[name="value"] {
++    box-shadow: inset 0 0 0 1px $border-color;
++    border-radius: $border-radius-sm;
++
++    &:empty {
++        box-shadow: inset 0 0 0 1px $warning;
++        background-color: rgba($warning, 0.12);
++    }
++}
+--- a/aqua_logistics/tests/test_logistics_cycle.py
++++ b/aqua_logistics/tests/test_logistics_cycle.py
+@@ -384,14 +384,53 @@
+         shipment.container_ids.sorted('number')[1].unit_no = False
+         notice = self.env['aqua.notice'].browse(shipment.action_confirm()['res_id'])
+         self.assertEqual(notice.kind, 'missing')
+-        self.assertEqual(len(notice.line_ids), 2)
+-        shipment.bl_number = 'BL'
+-        shipment.container_ids.unit_no = 'X'
++        self.assertEqual(notice.missing_fields, 'bl_number')
++        self.assertEqual(notice.line_ids.unit_id, shipment.container_ids.sorted('number')[1])
+         shipment.container_ids[0].line_ids.quantity = 90
+-        notice = self.env['aqua.notice'].browse(shipment.action_confirm()['res_id'])
++        # Completed in the dialog, then the next problem opens its own notice.
++        with Form(notice) as form:
++            form.bl_number = 'BL'
++            with form.line_ids.edit(0) as line:
++                line.value = ' X '
++        notice = self.env['aqua.notice'].browse(notice.action_complete()['res_id'])
++        self.assertEqual((shipment.bl_number, notice.shipment_id), ('BL', shipment))
++        self.assertIn('X', shipment.container_ids.mapped('unit_no'))
+         self.assertEqual(notice.kind, 'mismatch')
+         self.assertEqual((notice.line_ids.quantity, notice.line_ids.available), (200, 190))
+         self.assertEqual(shipment.state, 'draft')
++
++    def test_complete_land_and_air_in_the_dialog(self):
++        border = self.env['aqua.border'].create({'name': 'Test Border'})
++        land = self._order('land', [(self.apple, 80, 12.0)])
++        land.action_generate_units()
++        self.assertTrue(land.missing_note)
++        notice = self.env['aqua.notice'].browse(land.action_confirm()['res_id'])
++        self.assertEqual((notice.missing_fields, len(notice.line_ids)), ('border_id', 1))
++        with Form(notice) as form:
++            form.border_id = border
++            with form.line_ids.edit(0) as line:
++                line.value = 'T-1'
++        self.assertEqual(notice.action_complete()['type'], 'ir.actions.act_window_close')
++        self.assertEqual((land.state, land.border_id, land.container_ids.unit_no), ('incoming', border, 'T-1'))
++        self.assertFalse(land.missing_note)
++        air = self._order('air', [(self.apple, 80, 12.0)])
++        air.unit_count = 2
++        air.action_generate_units()
++        notice = self.env['aqua.notice'].browse(air.action_confirm()['res_id'])
++        self.assertEqual((notice.missing_fields, len(notice.line_ids)), ('airline_id,eta', 4))
++        with Form(notice) as form:
++            form.airline_id = self.line_msc
++            form.eta = fields.Date.today()
++            for index in range(4):
++                with form.line_ids.edit(index) as line:
++                    if index < 2:
++                        line.value = f'065-{index}'
++                    else:
++                        line.quantity = 40
++        notice.action_complete()
++        self.assertEqual((air.state, air.container_ids.mapped('quantity')), ('incoming', [40, 40]))
++        with self.assertRaises(UserError):
++            air.line_ids[0].quantity = 50
+ 
+     def test_duplicate_customs_number(self):
+         first = self._sea_shipment(quantities=(10,), customs_no='D-1')
+--- a/aqua_logistics/views/aqua_shipment_views.xml
++++ b/aqua_logistics/views/aqua_shipment_views.xml
+@@ -10,7 +10,7 @@
+                 <field name="shipment_state" column_invisible="1"/>
+                 <field name="consignment_no" invisible="not is_first"/>
+                 <field name="container_id" string="Container Code" readonly="1" invisible="not is_first"/>
+-                <field name="unit_no" string="Container Number" invisible="not is_first" readonly="shipment_state != 'draft'"/>
++                <field name="unit_no" string="Container Number" placeholder="Write the number here..." invisible="not is_first" decoration-bf="is_first and shipment_state == 'draft'" readonly="shipment_state != 'draft'"/>
+                 <field name="product_id"/>
+                 <field name="quantity" string="Quantity in Container" readonly="shipment_state != 'draft'"/>
+                 <field name="uom_id" column_invisible="parent.has_receipt"/>
+@@ -77,7 +77,7 @@
+         <field name="name">aqua.shipment.form</field>
+         <field name="model">aqua.shipment</field>
+         <field name="arch" type="xml">
+-            <form create="0">
++            <form create="0" class="o_aqua_shipment_form">
+                 <header>
+                     <button name="action_generate_units" type="object" string="Generate Containers" class="oe_highlight" invisible="state != 'draft' or transport_type != 'sea' or unit_count == container_count"/>
+                     <button name="action_generate_units" type="object" string="Generate Trucks" class="oe_highlight" invisible="state != 'draft' or transport_type != 'land' or unit_count == container_count"/>
+@@ -133,6 +133,9 @@
+                     <div class="alert alert-success" role="alert" invisible="state != 'draft' or container_count">
+                         <field name="origin_note" class="oe_inline"/>
+                     </div>
++                    <div class="alert alert-warning" role="alert" invisible="not missing_note">
++                        <field name="missing_note" class="oe_inline"/>
++                    </div>
+                     <group>
+                         <group>
+                             <label for="transport_type"/>
+@@ -141,11 +144,11 @@
+                                 <i class="oi oi-filled text-muted ms-2" data-icon="lock" title="Taken from the purchase order"/>
+                             </div>
+                             <field name="partner_id"/>
+-                            <field name="bl_number" invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+-                            <field name="broker_id" invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+-                            <field name="customs_no" invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+-                            <field name="invoice_ref" invisible="transport_type == 'sea'" readonly="state == 'closed'"/>
+-                            <field name="invoice_date" invisible="transport_type != 'land'" readonly="state == 'closed'"/>
++                            <field name="bl_number" invisible="transport_type != 'sea'" placeholder="Enter the BL number..." readonly="state == 'closed'"/>
++                            <field name="broker_id" placeholder="Choose the broker..." invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
++                            <field name="customs_no" placeholder="Enter the declaration number..." invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
++                            <field name="invoice_ref" placeholder="Enter the invoice number..." invisible="transport_type == 'sea'" readonly="state == 'closed'"/>
++                            <field name="invoice_date" placeholder="Choose the date..." invisible="transport_type != 'land'" readonly="state == 'closed'"/>
+                             <field name="unit_count" string="Number of Containers" invisible="transport_type != 'sea'" readonly="state != 'draft'"/>
+                             <field name="unit_count" string="Number of Trucks" invisible="transport_type != 'land'" readonly="state != 'draft'"/>
+                             <field name="unit_count" string="Number of Waybills" invisible="transport_type != 'air'" readonly="state != 'draft'"/>
+@@ -153,13 +156,13 @@
+                         </group>
+                         <group>
+                             <field name="purchase_id"/>
+-                            <field name="invoice_ref" invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+-                            <field name="shipping_line_id" invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+-                            <field name="border_id" invisible="transport_type != 'land'" readonly="state == 'closed'"/>
+-                            <field name="broker_id" invisible="transport_type != 'land'" readonly="state == 'closed'"/>
+-                            <field name="airline_id" invisible="transport_type != 'air'" readonly="state == 'closed'"/>
+-                            <field name="eta" invisible="transport_type == 'land'" readonly="state not in ('draft', 'incoming')"/>
+-                            <field name="customs_date" invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
++                            <field name="invoice_ref" placeholder="Enter the invoice number..." invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
++                            <field name="shipping_line_id" invisible="transport_type != 'sea'" placeholder="Choose the shipping line..." readonly="state == 'closed'"/>
++                            <field name="border_id" invisible="transport_type != 'land'" placeholder="Choose the border..." readonly="state == 'closed'"/>
++                            <field name="broker_id" placeholder="Choose the broker..." invisible="transport_type != 'land'" readonly="state == 'closed'"/>
++                            <field name="airline_id" invisible="transport_type != 'air'" placeholder="Choose the airline..." readonly="state == 'closed'"/>
++                            <field name="eta" invisible="transport_type == 'land'" placeholder="Choose the date..." readonly="state not in ('draft', 'incoming')"/>
++                            <field name="customs_date" placeholder="Choose the date..." invisible="transport_type != 'sea'" readonly="state == 'closed'"/>
+                             <field name="picking_type_id" options="{'no_open': True}"/>
+                             <field name="arrival_label" widget="badge" decoration-muted="arrival_state == 'none'" decoration-warning="arrival_state == 'partial'" decoration-success="arrival_state == 'done'"/>
+                         </group>
+--- a/aqua_logistics/wizard/aqua_notice.py
++++ b/aqua_logistics/wizard/aqua_notice.py
+@@ -19,6 +19,19 @@
+     sale_order_id = fields.Many2one('sale.order')
+     sale_line_id = fields.Many2one('sale.order.line')
+     line_ids = fields.One2many('aqua.notice.line', 'notice_id')
++    # Missing data of the shipment order, typed here and saved on it
++    missing_fields = fields.Char()
++    bl_number = fields.Char(related='shipment_id.bl_number', readonly=False)
++    shipping_line_id = fields.Many2one(related='shipment_id.shipping_line_id', readonly=False)
++    airline_id = fields.Many2one(related='shipment_id.airline_id', readonly=False)
++    border_id = fields.Many2one(related='shipment_id.border_id', readonly=False)
++    eta = fields.Date(related='shipment_id.eta', readonly=False)
++    has_missing_quantity = fields.Boolean(compute='_compute_has_missing_quantity')
++
++    @api.depends('line_ids.shipment_line_id')
++    def _compute_has_missing_quantity(self):
++        for notice in self:
++            notice.has_missing_quantity = bool(notice.line_ids.shipment_line_id)
+ 
+     @api.model
+     def _open(self, kind, title, rows, **vals):
+@@ -66,6 +79,17 @@
+             self.shipment_id.with_context(aqua_ignore_duplicate=True).action_confirm()
+         return {'type': 'ir.actions.act_window_close'}
+ 
++    def action_complete(self):
++        """Save what was typed on the shipment and confirm it; whatever is still wrong opens its own notice."""
++        self.ensure_one()
++        for line in self.line_ids:
++            if line.unit_id and line.value:
++                line.unit_id.unit_no = line.value.strip()
++            if line.shipment_line_id and line.quantity > 0:
++                line.shipment_line_id.quantity = line.quantity
++        result = self.shipment_id.action_confirm()
++        return result if isinstance(result, dict) else {'type': 'ir.actions.act_window_close'}
++
+     def action_split(self):
+         self.ensure_one()
+         self.sale_order_id._aqua_split_line(self.sale_line_id)
+@@ -84,6 +108,9 @@
+     available = fields.Float(digits='Product Unit')
+     result = fields.Char()
+     is_total = fields.Boolean()
++    unit_id = fields.Many2one('aqua.container', 'Unit')
++    shipment_line_id = fields.Many2one('aqua.shipment.line')
++    value = fields.Char('Value')
+     container_id = fields.Many2one('aqua.container', 'Code')
+     shipment_id = fields.Many2one(related='container_id.shipment_id', string='Shipment Order')
+     partner_id = fields.Many2one(related='container_id.partner_id', string='Supplier')
+--- a/aqua_logistics/wizard/aqua_notice_views.xml
++++ b/aqua_logistics/wizard/aqua_notice_views.xml
+@@ -4,18 +4,35 @@
+         <field name="name">aqua.notice.form</field>
+         <field name="model">aqua.notice</field>
+         <field name="arch" type="xml">
+-            <form>
++            <form class="o_aqua_notice_form">
+                 <field name="kind" invisible="1"/>
+                 <div class="alert alert-warning" role="alert" invisible="kind != 'duplicate'">
+                     <field name="message" readonly="1"/>
+                 </div>
+                 <p invisible="kind == 'duplicate'"><field name="message" readonly="1"/></p>
+-                <field name="line_ids" readonly="1" nolabel="1">
++                <field name="missing_fields" invisible="1"/>
++                <field name="has_missing_quantity" invisible="1"/>
++                <group invisible="not missing_fields">
++                    <field name="border_id" placeholder="Choose the border..." options="{'no_open': True}" invisible="'border_id' not in (missing_fields or '')" required="'border_id' in (missing_fields or '')"/>
++                    <field name="bl_number" placeholder="Enter the BL number..." invisible="'bl_number' not in (missing_fields or '')" required="'bl_number' in (missing_fields or '')"/>
++                    <field name="shipping_line_id" placeholder="Choose the shipping line..." options="{'no_open': True}" invisible="'shipping_line_id' not in (missing_fields or '')" required="'shipping_line_id' in (missing_fields or '')"/>
++                    <field name="airline_id" placeholder="Choose the airline..." options="{'no_open': True}" invisible="'airline_id' not in (missing_fields or '')" required="'airline_id' in (missing_fields or '')"/>
++                    <field name="eta" placeholder="Choose the date..." invisible="'eta' not in (missing_fields or '')" required="'eta' in (missing_fields or '')"/>
++                </group>
++                <field name="line_ids" nolabel="1" invisible="kind != 'missing' or not line_ids">
++                    <list editable="bottom" create="0" delete="0" no_open="1">
++                        <field name="unit_id" column_invisible="1"/>
++                        <field name="shipment_line_id" column_invisible="1"/>
++                        <field name="label" string="Field" readonly="1"/>
++                        <field name="place" readonly="1"/>
++                        <field name="value" string="Write the Number Here" placeholder="Write the number here..." invisible="not unit_id" required="unit_id"/>
++                        <field name="quantity" string="Quantity" invisible="not shipment_line_id" column_invisible="not parent.has_missing_quantity"/>
++                    </list>
++                </field>
++                <field name="line_ids" readonly="1" nolabel="1" invisible="kind == 'missing'">
+                     <list decoration-bf="is_total">
+                         <field name="is_total" column_invisible="1"/>
+                         <field name="line_no" column_invisible="parent.kind != 'sale_missing'"/>
+-                        <field name="label" string="Field" column_invisible="parent.kind != 'missing'"/>
+-                        <field name="place" column_invisible="parent.kind != 'missing'"/>
+                         <field name="label" string="Product" column_invisible="parent.kind not in ('mismatch', 'sale_missing')"/>
+                         <field name="label" string="Container" column_invisible="parent.kind not in ('sale_short', 'sale_none')"/>
+                         <field name="quantity" string="Ordered Quantity" column_invisible="parent.kind != 'mismatch'"/>
+@@ -37,7 +54,9 @@
+                     <button special="cancel" string="Cancel" class="btn-secondary" invisible="kind != 'duplicate'"/>
+                     <button name="action_split" type="object" string="Add a Line with the Rest" class="btn-primary" invisible="kind != 'sale_short'"/>
+                     <button special="cancel" string="Back" class="btn-secondary" invisible="kind != 'sale_short'"/>
+-                    <button special="cancel" string="Close" class="btn-primary" invisible="kind in ('duplicate', 'sale_short')"/>
++                    <button name="action_complete" type="object" string="Save and Confirm the Shipment" class="btn-primary" invisible="kind != 'missing'"/>
++                    <button special="cancel" string="Close" class="btn-secondary" invisible="kind != 'missing'"/>
++                    <button special="cancel" string="Close" class="btn-primary" invisible="kind in ('duplicate', 'sale_short', 'missing')"/>
+                 </footer>
+             </form>
+         </field>

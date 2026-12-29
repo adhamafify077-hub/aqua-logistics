@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_transfer_form" model="ir.ui.view">
+        <field name="name">aqua.transfer.form</field>
+        <field name="model">aqua.transfer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_send" type="object" string="Send" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve" class="oe_highlight" invisible="state != 'sent'"/>
+                    <button name="action_print" type="object" string="PDF" invisible="state not in ('sent', 'approved')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'sent')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,approved"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_picking" type="object" class="oe_stat_button" icon="sync_alt" invisible="not picking_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Transfer</span>
+                                <span class="o_stat_value"><field name="picking_id" options="{'no_open': True}"/></span>
+                            </div>
+                        </button>
+                        <button name="action_view_containers" type="object" class="oe_stat_button" icon="location_on" invisible="not container_count">
+                            <field name="container_count" widget="statinfo" string="Container Tracking"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="location_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="location_dest_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="container_ids" widget="many2many_tags" readonly="state != 'draft'" context="{'aqua_show_consignment': True}" domain="[('is_received', '=', True), ('remaining_qty', '&gt;', 0)]" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Transfer Lines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="container_id" context="{'aqua_show_consignment': True}" options="{'no_create': True}" domain="[('is_received', '=', True), ('remaining_qty', '&gt;', 0)]"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="quantity" sum="Total"/>
+                                    <field name="uom_id" options="{'no_open': True, 'no_create': True}"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_transfer_list" model="ir.ui.view">
+        <field name="name">aqua.transfer.list</field>
+        <field name="model">aqua.transfer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" decoration-bf="1"/>
+                <field name="date"/>
+                <field name="location_id"/>
+                <field name="location_dest_id"/>
+                <field name="container_ids" widget="many2many_tags" context="{'aqua_show_consignment': True}"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'sent'" decoration-muted="state in ('draft', 'cancel')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_transfer" model="ir.actions.act_window">
+        <field name="name">Internal Transfers</field>
+        <field name="res_model">aqua.transfer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

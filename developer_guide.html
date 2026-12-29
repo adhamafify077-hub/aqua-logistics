@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل المبرمج: سايكل لوجستيك اكوا</title>
+<style>
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;color:#1f2430;background:#fff;max-width:960px;margin:0 auto;padding:32px 24px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:21px;margin:40px 0 10px;border-bottom:1px solid #d9dce3;padding-bottom:6px}
+h3{font-size:17px;margin:26px 0 6px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}
+th,td{border:1px solid #d9dce3;padding:7px 10px;text-align:right;vertical-align:top}
+th{background:#f3f4f7}
+code{direction:ltr;unicode-bidi:isolate;font-family:Consolas,monospace;font-size:13px;background:#f3f4f7;padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{direction:ltr;text-align:left;background:#f3f4f7;padding:12px;border-radius:4px;overflow:auto;font-size:13px}
+.note{border:1px solid #e0b252;background:#fdf6e6;padding:12px 16px;border-radius:4px}
+.sub{color:#5b6270;margin:0 0 20px}
+</style>
+</head>
+<body>
+<h1>دليل المبرمج: سايكل لوجستيك اكوا</h1>
+<p class="sub">الموديول <code>aqua_logistics</code>، نسخة <code>20.0.1.1.7</code>، بتاريخ 28 ديسمبر 2026</p>
+
+<div class="note">
+<strong>قبل ما تبدأ:</strong> الكود المرفق موديول مستقل مكتوب ومختبر على <strong>Odoo 20 Enterprise</strong>. سيستم اكوا شغال على <strong>Odoo 19</strong> وعليه موديولات شحنات خاصة بيه، والكود بتاعها ما اطلعناش عليه وقت كتابة الموديول ده. يعني المطلوب <strong>نقل المنطق (port)</strong> لنسخة 19 وربطه بالموجود، مش تركيب الموديول زي ما هو. الفروق اللي راجعناها في قسم 6.
+</div>
+
+<h2>1. محتويات الملف</h2>
+<table>
+<tr><th>الملف</th><th>فيه إيه</th></tr>
+<tr><td><code>aqua_logistics/</code></td><td>كود الموديول كامل، بالترجمة العربية وبالاختبارات</td></tr>
+<tr><td><code>developer_guide.html</code></td><td>الدليل ده</td></tr>
+<tr><td><code>required_fields.diff</code></td><td>آخر تعديل لوحده (قسم 5)، لو عايز تنفذه منفصل</td></tr>
+</table>
+
+<h2>2. السايكل</h2>
+<ol>
+<li>طلب عرض سعر أو أمر شراء نوعه «استيراد»، ومعاه نوع الشحن: بحري أو بري أو جوي.</li>
+<li>من أمر الشراء يتعمل <strong>أمر شحنة</strong> واحد، ومنه تتولد الحاويات أو الشاحنات أو البوالص، وكل واحدة تاخد رقم إرسالية.</li>
+<li>تأكيد الشحنة بعد استكمال البيانات ومطابقة الكميات مع أمر الشراء.</li>
+<li>متابعة مراحل كل حاوية لوحدها لحد الوصول.</li>
+<li>استلام لكل حاوية، وبعده فاتورة مورد لكل حاوية بالكمية المستلمة.</li>
+<li><strong>الفرز</strong>، وهو أمر تصنيع: منتج الشحنة يتصرف، والأصناف المفروزة تدخل المخزون.</li>
+<li>مصاريف الحاوية تتوزع على الأصناف المفروزة كتكلفة إضافية (Landed Cost).</li>
+<li>البيع من حاوية محددة، وبعد بيع كل الكمية تتقفل الشحنة.</li>
+</ol>
+
+<h2>3. التعديلات بالتفصيل</h2>
+
+<h3>3.1 الشراء والشحنة</h3>
+<ul>
+<li>السايكل بيبدأ من المشتريات، مش من الشحنات. أمر الشراء له أمر شحنة واحد بس (<code>UNIQUE(purchase_id)</code>).</li>
+<li>أمر الاستيراد ما بيعملش استلام تلقائي عند التأكيد. الاستلام بيتعمل من كل حاوية بعد وصولها. الشراء المحلي ماشي بطريقة Odoo العادية من غير تغيير.</li>
+<li>كود الحاوية: <code>P00041-01</code>. رقم الإرسالية متسلسل لكل مورد: <code>VEN-0007/00003</code>.</li>
+<li>لو الشحنة وحدة واحدة، الكمية تتملي كاملة تلقائي. لو أكتر من وحدة، المستخدم يوزع، ولازم المجموع يساوي أمر الشراء.</li>
+<li>بعد التأكيد الكمية مقفولة، والوحدات ما تتمسحش.</li>
+<li>لو رقم البيان الجمركي متسجل على شحنة تانية، يظهر تنبيه والمستخدم يقدر يكمل.</li>
+</ul>
+<p>الملفات: <code>models/purchase_order.py</code>، <code>models/aqua_shipment.py</code>، <code>models/res_partner.py</code>، <code>views/purchase_views.xml</code>، <code>views/aqua_shipment_views.xml</code></p>
+
+<h3>3.2 مراحل المتابعة</h3>
+<table>
+<tr><th>النوع</th><th>المراحل بالترتيب</th></tr>
+<tr><td>بحري</td><td><code>new → sailing → at_port → cleared → in_transit → arrived</code></td></tr>
+<tr><td>بري</td><td><code>new → at_border → left_border → arrived</code></td></tr>
+<tr><td>جوي</td><td><code>new → expected → docs_submitted → delivered</code></td></tr>
+</table>
+<p>مدة كل مرحلة بتتسجل في <code>aqua.stage.log</code> وبتظهر في التقارير. الملفات: <code>models/aqua_container.py</code>، <code>models/aqua_stage_log.py</code>، <code>views/aqua_container_views.xml</code></p>
+
+<h3>3.3 منتج الشحنة استهلاكي، والمفروز بـ Lot</h3>
+<ul>
+<li>المنتج اللي بيتشترى في الشحنة استهلاكي من غير Track Inventory. لو المنتج متتبع وعليه حركات، السيستم يرفض ويطلب منتج تاني.</li>
+<li>الأصناف المفروزة بس هي اللي ليها مخزون و Lot، و<strong>رقم الـ Lot هو رقم الإرسالية</strong>.</li>
+<li>الموديول بيظبط إعدادات المنتجات دي لوحده: فئة بمتوسط التكلفة وتقييم لحظي، و<code>lot_valuated</code> للمفروز. ومصروف منتج الشحنة بيتسجل على حساب المخزون.</li>
+<li>الكمية اللي لسه ما اتفرزتش بتتحسب من حركات المخزون المنفذة للحاوية، لأن المنتج الاستهلاكي مالوش رصيد (<code>_get_unsorted_by_product</code>).</li>
+<li><code>res_company.get_inventory_value</code> بيضيف قيمة البضاعة المستلمة اللي لسه ما اتفرزتش، عشان إقفال المخزون ما يشطبهاش.</li>
+</ul>
+<p>الملفات: <code>models/product.py</code>، <code>models/stock_move.py</code>، <code>models/stock_lot.py</code>، <code>models/res_company.py</code></p>
+
+<h3>3.4 الفرز</h3>
+<ul>
+<li>الفرز هو موديول التصنيع نفسه باسم «الفرز»، مش موديل جديد. منتج الشحنة هو المكوّن، والأصناف المفروزة By-products.</li>
+<li>يبدأ من أمر الشحنة مباشرة بزرار «الفرز»، ولو في أكتر من منتج أو حاوية مستنية فرز يظهر اختيار.</li>
+<li>مجموع الأصناف المفروزة لازم يساوي الكمية المطلوب فرزها، والحاوية ممكن تتفرز على أكتر من مرة.</li>
+<li>تكلفة البضاعة تتوزع على الأصناف <strong>بالكمية</strong>، وكل حاوية بتكلفتها من فاتورتها هي.</li>
+<li>لازم فاتورة المورد تتأكد قبل الفرز.</li>
+<li>عكس الفرز بالكامل متاح بأمر Unbuild، بشرط ما يكونش اتباع أو اتنقل حاجة وما يكونش في تكلفة إضافية معتمدة.</li>
+<li>شاشة الحاوية: سطر منفصل لكل صنف مفروز، وفيه المنتج والكمية المطلوب فرزها والكمية المفروزة، من غير سطر مجمع.</li>
+</ul>
+<p>الملفات: <code>models/mrp_production.py</code>، <code>models/stock_move.py</code> (<code>_get_value_from_production</code>)، <code>views/mrp_production_views.xml</code></p>
+
+<h3>3.5 مصاريف الحاوية</h3>
+<table>
+<tr><th>نوع الرسوم</th><th>الفاتورة على</th><th>الحقل</th></tr>
+<tr><td>التخليص والميناء</td><td>المخلص الجمركي</td><td><code>charges_clearance</code></td></tr>
+<tr><td>الشحن (مش للبري)</td><td>شركة الشحن أو الطيران</td><td><code>charges_freight</code></td></tr>
+<tr><td>النقل الداخلي</td><td>شركة النقل</td><td><code>charges_transport</code></td></tr>
+</table>
+<ul>
+<li>كل مبلغ بيتكتب تحت الجهة بتاعته في شاشة الحاوية، وبيعمل فاتورة مورد مسودة لوحده.</li>
+<li>تغيير المبلغ أو الجهة بيحدث المسودة. بعد تأكيد الفاتورة التعديل ممنوع.</li>
+<li>جدول الرسوم فيه: نوع الرسوم، المبلغ، المورد، حالة الفاتورة، وزرار تأكيد وزرار دفع.</li>
+<li>بعد فرز الحاوية بالكامل، الرسوم المؤكدة بتدخل Landed Cost بالكمية تلقائي. ولو الفاتورة اتأكدت بعد الفرز، بتدخل وقت التأكيد.</li>
+<li>لو جزء من البضاعة اتباع قبل ما التكلفة تدخل، نصيبه بيروح لتكلفة المبيعات.</li>
+</ul>
+<p>الملفات: <code>models/aqua_container_charge.py</code>، <code>models/account_move.py</code>، <code>models/stock_landed_cost.py</code></p>
+
+<h3>3.6 شركة الشحن والمخلص لكل حاوية</h3>
+<p>بيتملوا من أمر الشحنة، ويتعدلوا لكل حاوية لوحدها. لو اتغيروا في الشحنة، بيتغيروا في الحاويات اللي ما اتعدلتش بإيد المستخدم وما اتأكدتش فاتورتها، والباقي يتسجل اسمه في سجل الشحنة. المنطق في <code>write</code> في <code>aqua_shipment.py</code> و<code>aqua_container.py</code>.</p>
+
+<h3>3.7 سطر البيع</h3>
+<ul>
+<li>المستخدم يبدأ من المورد أو الحاوية أو المنتج، وكل اختيار بيفلتر الاتنين التانيين.</li>
+<li>الاختيارات من المتاح في <strong>مخزن أمر البيع</strong> بس. مخزن فاضي ما يظهرش منه منتجات ويظهر تنبيه.</li>
+<li>تغيير المخزن بيشيل السطور اللي منتجها مش موجود فيه.</li>
+<li>الحاوية مطلوبة على كل سطر بضاعة عند التأكيد. ولو الكمية أكبر من المتاح في الحاوية، تظهر رسالة تعرض تقسيم الباقي على حاويات تانية.</li>
+<li>التسليم بيحجز من Lot الحاوية المختارة بس.</li>
+</ul>
+<p>الملفات: <code>models/sale_order.py</code>، <code>models/stock_move.py</code>، <code>views/sale_views.xml</code></p>
+
+<h3>3.8 النقل الداخلي والتقارير</h3>
+<p>نقل داخلي بالحاوية (<code>aqua.transfer</code>: مسودة، مرسل، معتمد)، وتقارير: الوصول والتأخير، مدة كل مرحلة، الشحنات حسب الجهة، رسوم الحاويات، تسوية المورد، كشف مبيعات الإرسالية، وملخص تتبع الشحنة. الملفات: <code>models/aqua_transfer.py</code>، <code>report/</code></p>
+
+<h2>4. الموديلات والصلاحيات</h2>
+<table>
+<tr><th>موديل جديد</th><th>وظيفته</th></tr>
+<tr><td><code>aqua.shipment</code></td><td>أمر الشحنة</td></tr>
+<tr><td><code>aqua.container</code></td><td>حاوية أو شاحنة أو بوليصة</td></tr>
+<tr><td><code>aqua.shipment.line</code></td><td>منتج وكمية داخل الوحدة</td></tr>
+<tr><td><code>aqua.container.charge</code></td><td>نوع رسوم على الحاوية وفاتورته</td></tr>
+<tr><td><code>aqua.stage.log</code></td><td>مدة كل مرحلة</td></tr>
+<tr><td><code>aqua.border</code></td><td>المنافذ البرية</td></tr>
+<tr><td><code>aqua.transfer</code> و<code>aqua.transfer.line</code></td><td>النقل الداخلي</td></tr>
+<tr><td><code>aqua.notice</code> و<code>aqua.notice.line</code></td><td>رسائل التأكيد (Wizard)</td></tr>
+<tr><td><code>aqua.container.report</code>، <code>aqua.party.report</code>، <code>aqua.stage.report</code></td><td>تقارير SQL</td></tr>
+</table>
+<p>الموديلات القياسية اللي عليها إضافات: <code>purchase.order</code>، <code>sale.order</code>، <code>stock.move</code>، <code>stock.picking</code>، <code>stock.lot</code>، <code>mrp.production</code>، <code>mrp.unbuild</code>، <code>account.move</code>، <code>stock.landed.cost</code>، <code>product.template</code>، <code>product.category</code>، <code>res.partner</code>، <code>res.company</code>. الحقول المضافة عليها اسمها بيبدأ بـ <code>aqua_</code>.</p>
+<p>الصلاحيات: مجموعة «مستخدم» ومجموعة «مدير»، والمدير بس يعدل بيانات المراحل السابقة ويضيف المنافذ.</p>
+
+<h2>5. آخر تعديل: الحقول المطلوبة لتأكيد الشحنة</h2>
+<p><strong>المشكلة:</strong> عند تأكيد شحنة بري أو جوي كانت بتظهر رسالة بالحقول الناقصة من غير ما المستخدم يعرف يكتبها فين، لأن الخانات الفاضية ما كانش ليها شكل واضح.</p>
+<table>
+<tr><th>النوع</th><th>المطلوب قبل التأكيد</th></tr>
+<tr><td>بحري</td><td>رقم البوليصة BL، شركة الشحن، الوصول المتوقع، رقم كل حاوية</td></tr>
+<tr><td>بري</td><td>المنفذ، رقم كل شاحنة</td></tr>
+<tr><td>جوي</td><td>شركة الطيران، الوصول المتوقع، رقم AWB لكل بوليصة</td></tr>
+</table>
+<p>وفي الأنواع التلاتة: كمية لكل وحدة.</p>
+<p><strong>المطلوب:</strong></p>
+<ol>
+<li>الناقص يتكتب من رسالة التأكيد نفسها، وزرار «حفظ وتأكيد الشحنة» يحفظه على الشحنة ويأكدها. لو في مشكلة تانية (كمية مش مطابقة أو بيان مكرر) تظهر رسالتها.</li>
+<li>شريط أعلى الشحنة المسودة فيه أسماء الحقول الناقصة، ويختفي لما تكتمل.</li>
+<li>مربع واضح ونص إرشادي لكل خانة قابلة للكتابة، وخانة رقم الوحدة الفاضية ملونة في الجدول.</li>
+<li>إصلاح: قفل الكمية بعد التأكيد كان متعطل، لأن <code>aqua.shipment.line</code> كان فيه دالتين <code>write</code> والتانية بتلغي الأولى.</li>
+</ol>
+<table>
+<tr><th>الملف</th><th>التغيير</th></tr>
+<tr><td><code>models/aqua_shipment.py</code></td><td><code>missing_note</code>، <code>_get_missing_data</code>، <code>_get_unit_labels</code>، <code>action_confirm</code>، حذف <code>write</code> المكررة</td></tr>
+<tr><td><code>wizard/aqua_notice.py</code> و<code>.xml</code></td><td>حقول الشحنة قابلة للكتابة، <code>unit_id</code>، <code>value</code>، <code>action_complete</code></td></tr>
+<tr><td><code>views/aqua_shipment_views.xml</code></td><td>الشريط والنصوص الإرشادية</td></tr>
+<tr><td><code>static/src/scss/shipment_form.scss</code></td><td>شكل المربعات</td></tr>
+<tr><td><code>tests/test_logistics_cycle.py</code></td><td><code>test_missing_and_mismatch</code>، <code>test_complete_land_and_air_in_the_dialog</code></td></tr>
+</table>
+
+<h2>6. النقل لـ Odoo 19</h2>
+<p>الأسماء دي اتراجعت على الكود المفتوح لـ Odoo 19 (Community، فرع <code>19.0</code>). دي أهم الفروق اللي لقيناها مش قايمة كاملة، والموديول <strong>ما اتجربش</strong> على 19.</p>
+<table>
+<tr><th>في الكود المرفق (20)</th><th>في 19</th></tr>
+<tr><td><code>security/ir.access.csv</code></td><td><code>ir.model.access.csv</code> للصلاحيات، و<code>ir.rule</code> لشروط الشركات</td></tr>
+<tr><td><code>uom_id</code> على <code>stock.move</code></td><td><code>product_uom</code></td></tr>
+<tr><td><code>uom_id</code> على <code>stock.move.line</code> و<code>purchase.order.line</code> و<code>mrp.production</code> و<code>mrp.unbuild</code></td><td><code>product_uom_id</code></td></tr>
+<tr><td><code>_set_value(recompute_date, skip_check)</code></td><td><code>_set_value(correction_quantity)</code></td></tr>
+<tr><td><code>_get_value_from_account_move(quantity)</code> و<code>_get_value_from_production(quantity)</code></td><td>فيهم باراميتر زيادة: <code>at_date=None</code></td></tr>
+<tr><td><code>res.company.get_inventory_value</code></td><td>مش موجودة. المنطق يتنقل لدوال إقفال المخزون زي <code>stock_value</code></td></tr>
+<tr><td>التالف: <code>is_scrap</code> و<code>action_scrap</code> على <code>stock.move</code></td><td>موديل <code>stock.scrap</code> منفصل</td></tr>
+<tr><td><code>mrp.production</code>: <code>action_reset_to_draft</code>، <code>action_reset_to_progress</code>، <code>validate_button_style</code></td><td>مش موجودين في <code>mrp_production.py</code>، والإضافات دي ممكن تتشال</td></tr>
+<tr><td>في الـ XML: زرار <code>action_receive</code> في الشراء، وعمود <code>product_and_description</code> في سطور البيع</td><td>مش موجودين. عدّل الـ <code>xpath</code></td></tr>
+<tr><td>أيقونات زي <code>icon="location_on"</code></td><td><code>icon="fa-..."</code></td></tr>
+</table>
+<p>كل <code>inherit_id</code> و<code>xpath</code> محتاج مراجعة على شاشات 19، ومعاها أي تعديل على نفس الشاشات من موديولات اكوا الحالية.</p>
+<h3>قبل النقل على سيستم اكوا</h3>
+<ul>
+<li>قارن الموديلات دي بموديولات الشحنات الموجودة، وقرر مع صاحب الطلب: تعديل الموجود ولا موديول جديد. ما تركبش الاتنين جنب بعض من غير القرار ده.</li>
+<li>البيانات القديمة محتاجة خطة نقل: الشحنات والحاويات والـ Lots والمنتجات المتتبعة حاليًا.</li>
+<li><strong>ما تستخدمش مجلد <code>migrations/</code></strong> على بيانات اكوا. مكتوب لنسخة التجربة بس، وفيه حذف Lots وأرصدة بـ SQL.</li>
+<li>جرب على نسخة منفصلة وبنسخة احتياطية قبل أي تركيب على السيستم الفعلي.</li>
+</ul>
+
+<h2>7. التشغيل والاختبار على Odoo 20</h2>
+<p>محتاج Enterprise بسبب الاعتماد على <code>accountant</code>. حط <code>aqua_logistics</code> في مسار الإضافات، وعلى قاعدة تجربة:</p>
+<pre>odoo-bin -d TEST_DB -i aqua_logistics --stop-after-init
+odoo-bin -d TEST_DB -u aqua_logistics --test-tags /aqua_logistics --stop-after-init</pre>
+<p>فيه 21 اختبار، وكلهم نجحوا على النسخة المرفقة. بيغطوا السايكل البحري والبري والجوي، الفرز وعكسه، الرسوم، البيع، والشراء المحلي. انقلهم مع الكود، لأنهم أدق وصف للسلوك المطلوب.</p>
+<p>قبل أول شحنة بري لازم تضيف المنافذ من: الشحنات ← التهيئة ← المنافذ.</p>
+
+<h2>8. نقاط تتأكد من صاحب الطلب</h2>
+<ul>
+<li>شرط تأكيد فاتورة المورد قبل الفرز.</li>
+<li>الحاوية إجبارية على سطر البيع عند التأكيد.</li>
+<li>توزيع التكلفة على الأصناف المفروزة بالكمية (مش بالوزن أو القيمة).</li>
+</ul>
+<p>دي مطبقة في الكود، بس كانت اختيار منا وقت التنفيذ ولسه ما اتأكدتش صراحة.</p>
+<p><strong>خارج الموديول ده:</strong> التنبيهات والمتابعات (مرحلة تانية)، وإضافة تسوية حساب المورد (شغل منفصل بعدين).</p>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Shipments" sequence="35" groups="aqua_logistics.group_aqua_user" web_icon="aqua_logistics,static/description/icon.png">
+        <menuitem id="menu_shipments" name="Shipment Orders" action="action_shipment" sequence="10"/>
+        <menuitem id="menu_tracking" name="Shipment Tracking" action="action_container" sequence="20"/>
+        <menuitem id="menu_operations" name="Operations" sequence="30">
+            <menuitem id="menu_sorting" name="Sorting Orders" action="mrp.mrp_production_action" sequence="10"/>
+            <menuitem id="menu_transfer" name="Internal Transfers" action="action_transfer" sequence="20"/>
+            <menuitem id="menu_scrap" name="Scrap" action="stock.stock_scrapped_moves_action" sequence="30"/>
+            <menuitem id="menu_expenses" name="Container Expenses" action="action_container_expenses" sequence="40" groups="account.group_account_invoice,account.group_account_readonly"/>
+            <menuitem id="menu_landed_costs" name="Landed Costs" action="stock_landed_costs.action_stock_landed_cost" sequence="50" groups="stock.group_stock_manager"/>
+        </menuitem>
+        <menuitem id="menu_suppliers" name="Suppliers" action="action_suppliers" sequence="40"/>
+        <menuitem id="menu_reports" name="Reporting" sequence="50">
+            <menuitem id="menu_report_arrivals" name="Arrivals and Delays" action="action_report_arrivals" sequence="10"/>
+            <menuitem id="menu_report_stages" name="Duration of Each Stage" action="action_report_stages" sequence="20"/>
+            <menuitem id="menu_report_parties" name="Shipments by Party" action="action_report_parties" sequence="30"/>
+            <menuitem id="menu_report_charges" name="Container Charges" action="action_report_charges" sequence="40"/>
+            <menuitem id="menu_report_settlement" name="Supplier Settlement" action="action_report_settlement" sequence="50"/>
+            <menuitem id="menu_report_sales" name="Consignment Sales Statement" action="action_report_sales" sequence="60"/>
+            <menuitem id="menu_report_trace" name="Shipment Tracking Summary" action="action_report_trace" sequence="70"/>
+        </menuitem>
+        <menuitem id="menu_config" name="Configuration" sequence="90" groups="aqua_logistics.group_aqua_manager">
+            <menuitem id="menu_borders" name="Borders" action="action_border" sequence="10"/>
+        </menuitem>
+    </menuitem>
+</odoo>

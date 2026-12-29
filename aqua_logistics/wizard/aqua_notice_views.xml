@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_aqua_notice_form" model="ir.ui.view">
+        <field name="name">aqua.notice.form</field>
+        <field name="model">aqua.notice</field>
+        <field name="arch" type="xml">
+            <form class="o_aqua_notice_form">
+                <field name="kind" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="kind != 'duplicate'">
+                    <field name="message" readonly="1"/>
+                </div>
+                <p invisible="kind == 'duplicate'"><field name="message" readonly="1"/></p>
+                <field name="missing_fields" invisible="1"/>
+                <field name="has_missing_quantity" invisible="1"/>
+                <group invisible="not missing_fields">
+                    <field name="border_id" placeholder="Choose the border..." options="{'no_open': True}" invisible="'border_id' not in (missing_fields or '')" required="'border_id' in (missing_fields or '')"/>
+                    <field name="bl_number" placeholder="Enter the BL number..." invisible="'bl_number' not in (missing_fields or '')" required="'bl_number' in (missing_fields or '')"/>
+                    <field name="shipping_line_id" placeholder="Choose the shipping line..." options="{'no_open': True}" invisible="'shipping_line_id' not in (missing_fields or '')" required="'shipping_line_id' in (missing_fields or '')"/>
+                    <field name="airline_id" placeholder="Choose the airline..." options="{'no_open': True}" invisible="'airline_id' not in (missing_fields or '')" required="'airline_id' in (missing_fields or '')"/>
+                    <field name="eta" placeholder="Choose the date..." invisible="'eta' not in (missing_fields or '')" required="'eta' in (missing_fields or '')"/>
+                </group>
+                <field name="line_ids" nolabel="1" invisible="kind != 'missing' or not line_ids">
+                    <list editable="bottom" create="0" delete="0" no_open="1">
+                        <field name="unit_id" column_invisible="1"/>
+                        <field name="shipment_line_id" column_invisible="1"/>
+                        <field name="label" string="Field" readonly="1"/>
+                        <field name="place" readonly="1"/>
+                        <field name="value" string="Write the Number Here" placeholder="Write the number here..." invisible="not unit_id" required="unit_id"/>
+                        <field name="quantity" string="Quantity" invisible="not shipment_line_id" column_invisible="not parent.has_missing_quantity"/>
+                    </list>
+                </field>
+                <field name="line_ids" readonly="1" nolabel="1" invisible="kind == 'missing'">
+                    <list decoration-bf="is_total">
+                        <field name="is_total" column_invisible="1"/>
+                        <field name="line_no" column_invisible="parent.kind != 'sale_missing'"/>
+                        <field name="label" string="Product" column_invisible="parent.kind not in ('mismatch', 'sale_missing')"/>
+                        <field name="label" string="Container" column_invisible="parent.kind not in ('sale_short', 'sale_none')"/>
+                        <field name="quantity" string="Ordered Quantity" column_invisible="parent.kind != 'mismatch'"/>
+                        <field name="available" string="Total" column_invisible="parent.kind != 'mismatch'"/>
+                        <field name="result" string="Difference" column_invisible="parent.kind != 'mismatch'"/>
+                        <field name="quantity" string="Quantity" column_invisible="parent.kind != 'sale_missing'"/>
+                        <field name="result" string="Missing" column_invisible="parent.kind != 'sale_missing'"/>
+                        <field name="available" string="Available" invisible="is_total" column_invisible="parent.kind not in ('sale_short', 'sale_none')"/>
+                        <field name="quantity" string="Line Quantity" column_invisible="parent.kind not in ('sale_short', 'sale_none')"/>
+                        <field name="container_id" column_invisible="parent.kind != 'duplicate'"/>
+                        <field name="shipment_id" column_invisible="parent.kind != 'duplicate'"/>
+                        <field name="partner_id" column_invisible="parent.kind != 'duplicate'"/>
+                        <field name="arrival_date" string="Warehouse Arrival" column_invisible="parent.kind != 'duplicate'"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_open_previous" type="object" string="Open Previous Record" class="btn-primary" invisible="kind != 'duplicate'"/>
+                    <button name="action_continue" type="object" string="Continue Anyway" class="btn-secondary" invisible="kind != 'duplicate'"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary" invisible="kind != 'duplicate'"/>
+                    <button name="action_split" type="object" string="Add a Line with the Rest" class="btn-primary" invisible="kind != 'sale_short'"/>
+                    <button special="cancel" string="Back" class="btn-secondary" invisible="kind != 'sale_short'"/>
+                    <button name="action_complete" type="object" string="Save and Confirm the Shipment" class="btn-primary" invisible="kind != 'missing'"/>
+                    <button special="cancel" string="Close" class="btn-secondary" invisible="kind != 'missing'"/>
+                    <button special="cancel" string="Close" class="btn-primary" invisible="kind in ('duplicate', 'sale_short', 'missing')"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

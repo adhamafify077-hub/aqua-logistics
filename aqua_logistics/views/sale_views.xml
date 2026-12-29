@@ -1,19 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_order_form_aqua_logistics" model="ir.ui.view">
-        <field name="name">sale.order.form.aqua.logistics</field>
+    <record id="view_order_form_aqua" model="ir.ui.view">
+        <field name="name">sale.order.form.aqua</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">30</field>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='order_line']//form//field[@name='product_id']" position="after">
-                <field name="aqua_logistics_unit_id"
-                       invisible="display_type"
-                       options="{'no_create': True}"/>
+            <xpath expr="//header/button[@name='action_confirm'][1]" position="attributes">
+                <attribute name="context">{'validate_analytic': True, 'aqua_dialog': True}</attribute>
             </xpath>
-            <xpath expr="//field[@name='order_line']//tree//field[@name='product_id']" position="after">
-                <field name="aqua_logistics_unit_id"
-                       optional="show"
-                       options="{'no_create': True}"
-                       column_invisible="display_type"/>
+            <xpath expr="//header/button[@name='action_confirm'][2]" position="attributes">
+                <attribute name="context">{'validate_analytic': True, 'aqua_dialog': True}</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_aqua_view_containers" type="object" class="oe_stat_button" icon="location_on" invisible="state != 'sale' or not aqua_container_count">
+                    <field name="aqua_container_count" widget="statinfo" string="Container Tracking"/>
+                </button>
+            </xpath>
+            <!-- The lines offer what this warehouse holds, so it is chosen before them -->
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <xpath expr="//field[@name='warehouse_id']" position="move"/>
+                <field name="aqua_payment_kind" widget="radio" options="{'horizontal': true}" readonly="state == 'cancel' or locked"/>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="before">
+                <div class="alert alert-warning mb-2" role="alert" invisible="not aqua_no_stock">This warehouse has no sorted products to sell. Choose another warehouse.</div>
+            </xpath>
+            <!-- The product comes first and is always proposed; a chosen container narrows it to what it holds -->
+            <xpath expr="//field[@name='order_line']/list/column[@name='product_and_description']" position="attributes">
+                <attribute name="string">Product</attribute>
+                <attribute name="width">160px</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//field[@name='product_template_id']" position="attributes">
+                <attribute name="optional">show</attribute>
+                <attribute name="context">{'default_list_price': price_unit, 'default_uom_id': product_uom_id, 'partner_id': parent.partner_id, 'aqua_sale_warehouse_id': parent.warehouse_id, 'aqua_sale_container_id': aqua_container_id != aqua_auto_container_id and aqua_container_id}</attribute>
+                <attribute name="domain">[('sale_ok', '=', True), '|', ('company_id', '=', False), ('company_id', 'parent_of', [parent.company_id])] + ([] if aqua_container_id or aqua_supplier_id else ['|', ('type', '=', 'service')]) + [('product_variant_ids', 'in', aqua_available_product_ids)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//field[@name='product_id']" position="attributes">
+                <attribute name="domain">[('sale_ok', '=', True), '|', ('company_id', '=', False), ('company_id', 'parent_of', [parent.company_id])] + ([] if aqua_container_id or aqua_supplier_id else ['|', ('type', '=', 'service')]) + [('id', 'in', aqua_available_product_ids)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/column[@name='product_and_description']" position="after">
+                <field name="aqua_available_container_ids" column_invisible="1"/>
+                <field name="aqua_available_supplier_ids" column_invisible="1"/>
+                <field name="aqua_available_product_ids" column_invisible="1"/>
+                <field name="aqua_auto_container_id" column_invisible="1"/>
+                <field name="aqua_auto_product_id" column_invisible="1"/>
+                <field name="aqua_container_id" width="105px" placeholder="Choose a container..." invisible="display_type or product_type == 'service'" readonly="parent.state not in ('draft', 'sent')" context="{'aqua_show_consignment': True, 'aqua_product_id': product_id != aqua_auto_product_id and product_id, 'aqua_warehouse_id': parent.warehouse_id}" options="{'no_create': True, 'no_open': True}"/>
+                <field name="aqua_supplier_id" width="80px" placeholder="Choose a supplier..." invisible="display_type or product_type == 'service'" readonly="parent.state not in ('draft', 'sent')" options="{'no_create': True, 'no_open': True}" optional="show"/>
             </xpath>
         </field>
     </record>
